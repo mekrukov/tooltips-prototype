@@ -71,15 +71,16 @@ html[data-mode=phone] .endbar{display:flex}
 .tip p{position:absolute;left:20px;top:10px;margin:0;font:400 15px/20px -apple-system,"SF Pro Text",Inter,"Helvetica Neue",sans-serif;letter-spacing:-.15px;color:#111;white-space:nowrap;opacity:0}
 .rings{position:absolute;right:14px;top:14px;width:32px;height:32px;pointer-events:none}
 .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,40,110,0) 30%,rgba(255,40,110,.55) 70%,rgba(255,60,140,0) 100%);opacity:0;pointer-events:none}
-.ok{position:absolute;right:14px;top:14px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;touch-action:manipulation}
-.ok::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.ok{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;opacity:0;pointer-events:none}
+/* настоящий системный переключатель под пальцем: только реальное касание по нему даёт хаптик на iOS 26.5+ */
+.hit{position:absolute;right:6px;top:6px;width:48px;height:48px;margin:0;padding:0;opacity:.011;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .ok .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:linear-gradient(196deg,#ff0000 0%,#ff0000 18%,#ff2f5c 31%,#ff6dd9 50%,#ff2f5c 69%,#ff0000 82%,#ff0000 100%);background-size:100% 200%;background-position:50% 0%;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .ok .sheen{position:absolute;left:5px;top:-10px;width:22px;height:52px;rotate:22deg;translate:-40px 0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.85) 40%,rgba(255,255,255,0) 66%,rgba(255,255,255,.5) 80%,rgba(255,255,255,0) 92%);pointer-events:none}
 .ok .glint{position:absolute;right:2px;top:1px;width:10px;height:10px;scale:0;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
 .ok svg.c{position:absolute;inset:0}
 .ok .chk{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
-.ok:focus-visible{outline:none}
-.ok:focus-visible .face{box-shadow:0 0 0 3px #fff,0 0 0 5px #ef3124}
+.hit:focus-visible{outline:none}
+.hit:focus-visible+.ok .face{box-shadow:0 0 0 3px #fff,0 0 0 5px #ef3124}
 
 /* ---------- panel ---------- */
 .panel h1{font-size:28px;line-height:1.1;margin:0 0 10px;letter-spacing:-.4px;text-wrap:balance}
@@ -179,11 +180,12 @@ const STANDALONE=MODE==='phone'&&(navigator.standalone===true||matchMedia('(disp
 if(STANDALONE)document.documentElement.classList.add('standalone');
 /* хаптик: Android — vibrate; iOS 18+ Safari — системный переключатель <input switch> даёт тактильный щелчок.
    iOS разрешает его только вскоре после касания пользователя */
-function haptic(){
+function haptic(real){
   if(MODE!=='phone')return;
   try{if(typeof navigator.vibrate==='function'){navigator.vibrate(10);return}}catch(e){}
   try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+    if(real)return;
     document.head.appendChild(l);l.click();l.remove()}catch(e){}
 }
 
@@ -202,13 +204,14 @@ $('tips').innerHTML=TIPS.map((t,i)=>`
   <svg class="tail" width="${t.w}" height="60" aria-hidden="true"><path fill="#fff" transform="${t.side==='top'?`translate(${t.tipX} ${-TAIL_H})`:`translate(${t.tipX} ${60+TAIL_H}) scale(1 -1)`}" d="${TAIL}"/></svg>
   <div class="rings"><span class="ring"></span><span class="ring"></span></div>
   <p>${t.lines.join('<br>')}</p>
-  <button class="ok" type="button" data-i="${i}" aria-label="Понятно, закрыть подсказку">
+  <input class="hit" type="checkbox" switch tabindex="-1" aria-label="Понятно, закрыть подсказку">
+  <span class="ok" aria-hidden="true">
     <span class="face"><span class="sheen"></span></span>
     <svg class="c" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path class="chk" d="M11.9 16.4 L14.5 19 L20.1 12.8"/></svg>
     <svg class="glint" viewBox="0 0 12 12" aria-hidden="true"><path fill="#fff" d="M6 0 C6.4 4 8 5.6 12 6 C8 6.4 6.4 8 6 12 C5.6 8 4 6.4 0 6 C4 5.6 5.6 4 6 0Z"/></svg>
-  </button>
+  </span>
 </div>`).join('');
-const C=[...document.querySelectorAll('.tip')].map(el=>({el,txt:el.querySelector('p'),ok:el.querySelector('.ok'),chk:el.querySelector('.chk'),face:el.querySelector('.face'),sheen:el.querySelector('.sheen'),glint:el.querySelector('.glint'),rings:[...el.querySelectorAll('.ring')]}));
+const C=[...document.querySelectorAll('.tip')].map(el=>({el,txt:el.querySelector('p'),ok:el.querySelector('.ok'),hit:el.querySelector('.hit'),chk:el.querySelector('.chk'),face:el.querySelector('.face'),sheen:el.querySelector('.sheen'),glint:el.querySelector('.glint'),rings:[...el.querySelectorAll('.ring')]}));
 
 let rate=1,variant='swing',accent='pulse',state='idle',cur=-1,anims=[],timers=[];
 
@@ -244,12 +247,12 @@ function setStatus(s){
   const m={opening:`Подсказка ${n} появляется…`,open:`Подсказка ${n} — нажмите на галочку`,closing:'Закрывается…',between:'Следующая подсказка…',done:'Все три показаны. Тап по экрану или «Повторить»'};
   $('stat').textContent=m[s]||'';
   $('pDots').innerHTML=dotsHTML();$('iDots').innerHTML=dotsHTML();
-  C.forEach((t,j)=>t.el.classList.toggle('off',!(j===cur&&s==='open')));
+  C.forEach((t,j)=>{const on=j===cur&&s==='open';t.el.classList.toggle('off',!on);t.hit.tabIndex=on?0:-1});
   screen.classList.toggle('replayable',s==='done');
 }
 
 /* ---------- сценарий ---------- */
-function start(fromTap){hardReset();$('endbar').classList.remove('show');cur=0;openTip(0,T.delay);if(fromTap===true)later(haptic,T.delay+100)}
+function start(fromTap){hardReset();C.forEach(t=>t.hit.checked=false);$('endbar').classList.remove('show');cur=0;openTip(0,T.delay);if(fromTap===true)later(haptic,T.delay+100)}
 
 function openTip(i,D){
   const t=C[i],dir=TIPS[i].side==='top'?1:-1;cur=i;setStatus('opening');
@@ -301,14 +304,15 @@ function flow(t){
 /* ---------- закрытие ---------- */
 let pressed=null;
 C.forEach((t,i)=>{
-  t.ok.addEventListener('pointerdown',()=>{if(i!==cur||state!=='open'||reduce.matches)return;pressed=run(t.ok,[{scale:'.88'}],{duration:90,easing:'ease-out'})});
-  t.ok.addEventListener('pointerleave',()=>{if(pressed&&state==='open'){pressed.cancel();pressed=null}});
-  t.ok.addEventListener('click',e=>{e.stopPropagation();if(i===cur)closeTip()});
+  t.hit.addEventListener('pointerdown',()=>{if(i!==cur||state!=='open'||reduce.matches)return;pressed=run(t.ok,[{scale:'.88'}],{duration:90,easing:'ease-out'})});
+  t.hit.addEventListener('pointerleave',()=>{if(pressed&&state==='open'){pressed.cancel();pressed=null}});
+  t.hit.addEventListener('click',e=>e.stopPropagation());
+  t.hit.addEventListener('change',()=>{if(i===cur)closeTip(true)});
 });
-function closeTip(){
+function closeTip(real){
   if(state!=='open')return;
   const i=cur,t=C[i],dir=TIPS[i].side==='top'?1:-1;
-  clearTimers();setStatus('closing');haptic();
+  clearTimers();setStatus('closing');haptic(real);
   const after=ms=>later(()=>{if(i<TIPS.length-1){setStatus('between');openTip(i+1,T.gap)}else{setStatus('done');$('endbar').classList.add('show')}},ms);
   if(reduce.matches){run(t.el,[{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'});after(150);return}
   if(!pressed)run(t.ok,[{scale:'.88'}],{duration:80,easing:'ease-out'});
@@ -380,7 +384,7 @@ $('copy').addEventListener('click',async()=>{
 function fit(){
   const ph=$('phone');
   if(MODE==='phone'){
-    const W=innerWidth,H=innerHeight,s=Math.min(W/393,H/840);
+    const W=innerWidth,H=innerHeight,s=STANDALONE?Math.max(W/393,H/840):Math.min(W/393,H/840);
     ph.style.setProperty('--s',s);ph.style.setProperty('--px',(W-393*s)/2+'px');ph.style.setProperty('--py',STANDALONE?'0px':Math.max(0,(H-840*s)/2)+'px');
   }else{
     const s=innerWidth<820?Math.min(1,(innerWidth-32)/393):Math.min(1,(innerHeight-48)/840);
