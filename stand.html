@@ -92,7 +92,7 @@ html[data-mode=phone] .endbar{display:flex}
 .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,40,110,0) 30%,rgba(255,40,110,.55) 70%,rgba(255,60,140,0) 100%);opacity:0;pointer-events:none}
 .ok{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;opacity:0;pointer-events:none}
 /* настоящий системный переключатель под пальцем: только реальное касание по нему даёт хаптик на iOS 26.5+ */
-.hit{position:absolute;right:6px;top:6px;width:48px;height:48px;margin:0;padding:0;opacity:.011;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hit{position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border-radius:34px;margin:0;padding:0;opacity:.011;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .ok .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:linear-gradient(196deg,#ff0000 0%,#ff0000 18%,#ff2f5c 31%,#ff6dd9 50%,#ff2f5c 69%,#ff0000 82%,#ff0000 100%);background-size:100% 200%;background-position:50% 0%;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .ok .sheen{position:absolute;left:5px;top:-10px;width:22px;height:52px;rotate:22deg;translate:-40px 0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.85) 40%,rgba(255,255,255,0) 66%,rgba(255,255,255,.5) 80%,rgba(255,255,255,0) 92%);pointer-events:none}
 .ok .glint{position:absolute;right:2px;top:1px;width:10px;height:10px;scale:0;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
@@ -282,8 +282,8 @@ C.forEach(t=>{let L=20;try{L=Math.ceil(t.chk.getTotalLength())+1}catch(e){}t.len
 function dotsHTML(){return TIPS.map((_,j)=>`<i class="${demoMode||j<cur||state==='done'?'done':j===cur?'cur':''}"></i>`).join('')}
 function setStatus(s){
   state=s;const n=`${cur+1} из ${TIPS.length}`;
-  const m={opening:`Подсказка ${n} появляется…`,open:`Подсказка ${n} — нажмите на галочку`,closing:'Закрывается…',between:'Следующая подсказка…',done:'Все три показаны. Тап по экрану или «Повторить»'};
-  if(demoMode)Object.assign(m,{opening:'Пример подсказки — переключайте эффект',open:'Пример подсказки — переключайте эффект, галочка показывает закрытие',between:'Пример подсказки…'});
+  const m={opening:`Подсказка ${n} появляется…`,open:`Подсказка ${n} — нажмите на подсказку`,closing:'Закрывается…',between:'Следующая подсказка…',done:'Все три показаны. Тап по экрану или «Повторить»'};
+  if(demoMode)Object.assign(m,{opening:'Пример подсказки — переключайте эффект',open:'Пример подсказки — переключайте эффект, тап по подсказке показывает закрытие',between:'Пример подсказки…'});
   $('stat').textContent=m[s]||'';
   $('pDots').innerHTML=dotsHTML();$('iDots').innerHTML=dotsHTML();
   C.forEach((t,j)=>{const on=j===cur&&s==='open';t.el.classList.toggle('off',!on);t.hit.tabIndex=on?0:-1});
@@ -343,8 +343,8 @@ function flow(t){
 /* ---------- закрытие ---------- */
 let pressed=null;
 C.forEach((t,i)=>{
-  t.hit.addEventListener('pointerdown',()=>{if(i!==cur||state!=='open'||reduce.matches)return;pressed=run(t.ok,[{scale:'.88'}],{duration:90,easing:'ease-out'})});
-  t.hit.addEventListener('pointerleave',()=>{if(pressed&&state==='open'){pressed.cancel();pressed=null}});
+  t.hit.addEventListener('pointerdown',()=>{if(i!==cur||state!=='open'||reduce.matches)return;pressed=[run(t.ok,[{scale:'.88'}],{duration:90,easing:'ease-out'}),run(t.el,[{scale:'.97'}],{duration:110,easing:'ease-out'})]});
+  t.hit.addEventListener('pointerleave',()=>{if(pressed&&state==='open'){pressed.forEach(a=>a.cancel());pressed=null}});
   t.hit.addEventListener('click',e=>e.stopPropagation());
   t.hit.addEventListener('change',()=>{if(i===cur)closeTip(true)});
 });
@@ -357,12 +357,13 @@ function closeTip(real){
     if(last){demoMode=true;$('endbar').classList.add('show')}
     setStatus('between');openTip(demoMode?DEMO:i+1,nextGap)},ms);
   if(reduce.matches){run(t.el,[{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'});after(150);return}
+  const wasPressed=!!pressed;
   if(!pressed)run(t.ok,[{scale:'.88'}],{duration:80,easing:'ease-out'});
   pressed=null;
   run(t.rings[0],[{scale:'1',opacity:1},{scale:'1.7',opacity:0}],{duration:260,easing:EASE_OUT},false);
   const d=70;
   run(t.el,[{opacity:1},{opacity:0}],{duration:180,delay:d+40,easing:EASE_IN});
-  run(t.el,[{scale:'1'},{scale:'.6'}],{duration:220,delay:d,easing:EASE_IN});
+  run(t.el,[{scale:wasPressed?'.97':'1'},{scale:'.6'}],{duration:220,delay:d,easing:EASE_IN});
   if(variant==='swing')run(t.el,[{rotate:'0deg'},{rotate:8*dir+'deg'}],{duration:220,delay:d,easing:EASE_IN});
   else run(t.el,[{transform:'perspective(700px) rotateX(0deg)'},{transform:`perspective(700px) rotateX(${-50*dir}deg)`}],{duration:220,delay:d,easing:EASE_IN});
   after(d+230);
@@ -412,7 +413,7 @@ function specRows(){
     ['Кнопка',`+${T.btnDelay} мс: масштаб 0,3→1, ${sp(SP.btn)}. Галочка прорисовывается +${T.chkDelay} мс, 260 мс`],
     ['Внимание',`Старт через ${T.pingStart} мс, цикл ${String(T.pingEvery/1000).replace('.',',')} с. ${ACC[accent]}`],
     ['Нажатие',`Нажатие: 0,88 за 90 мс. Отпускание: вспышка кольца 260 мс; через 70 мс пузырь уходит в точку опоры — масштаб 1→0,6, ${variant==='swing'?'наклон 0→±8°':'rotateX 0→∓50°'}, 220 мс, cubic-bezier(.4,0,1,1), прозрачность 180 мс`],
-    ['Зона тапа','Кнопка 32 pt, зона нажатия 48 pt'],
+    ['Зона тапа','Закрытие по тапу в любом месте подсказки: плашка + 4 pt вокруг. При нажатии плашка 1→0,97 (110 мс), галочка 1→0,88 (90 мс)'],
     ['Хаптик','Закрытие — по касанию галочки (iOS: системный отклик, Android: 30 мс). Появление следующей подсказки — лёгкий отклик (15 мс); в вебе на iOS 26.5+ без касания недоступен, в нативе — UIImpactFeedbackGenerator .light'],
     ['Reduce Motion','Только прозрачность: появление 200 мс, скрытие 150 мс, без эффектов на кнопке']
   ];
