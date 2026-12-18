@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="stand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Профиль">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#212124">
+<title>Концепт нового профиля</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/*
+Прототип по макету Figma «Концепт нового профиля», страница Prototype.
+Четыре кадра макета — четыре уровня одного экрана: Просто Выгода, Альфа-Выгода, Alfa Only, А-Клуб.
+Экран свёрстан в pt макета (375×812) и масштабируется под устройство целиком.
+Переход между уровнями ведётся одной величиной pos (0…3): от неё считаются карусель, фон, тема и контент.
+*/
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#e9e9ed;color:#141416;font:15px/1.5 "Alfa Interface Sans","Alfa Interface Sans Full",Inter,-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden}
+@media(prefers-color-scheme:dark){body{background:#101012;color:#ededf0}}
+img{display:block;max-width:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+
+/* ---------- стенд и телефон ---------- */
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px}
+.frame{position:relative;flex:none;width:calc(375px*var(--s,1));height:calc(var(--h,812)*1px*var(--s,1))}
+.device{position:absolute;left:0;top:0;width:375px;height:calc(var(--h,812)*1px);transform:scale(var(--s,1));transform-origin:0 0;overflow:hidden;border-radius:32px;background:#fcfcfc;box-shadow:0 0 0 1px #3f3e3e,0 30px 60px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;
+  --dk:0;--a0:1;
+  --t1:color-mix(in srgb,#fffffff0 calc(var(--dk)*100%),#030306e0);
+  --t2:color-mix(in srgb,#eeeefb8c calc(var(--dk)*100%),#0404138c);
+  --card:color-mix(in srgb,#5f5a5a2e calc(var(--dk)*100%),#fff);
+  font-size:14px;line-height:18px;color:var(--t1)}
+html[data-mode=phone] body{background:#212124;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}
+html[data-mode=phone] .stage{display:block;padding:0}
+html[data-mode=phone] .device{border-radius:0;box-shadow:none}
+html[data-mode=phone] .remote{display:none}
+html.standalone .sb{visibility:hidden}
+html[data-mode=phone] .homeind{visibility:hidden}
+
+.darkfill{position:absolute;inset:0;background:#151517;opacity:var(--dk);pointer-events:none}
+.scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.page{position:relative;width:375px;padding:100px 0 116px;overflow:hidden}
+
+/* ---------- фоны уровней ---------- */
+.bg{position:absolute;left:0;top:0;width:375px;height:480px;pointer-events:none;opacity:0;will-change:opacity}
+.bg>*{position:absolute}
+.rot{display:flex;align-items:center;justify-content:center}
+.rot>div{position:relative;flex:none}
+.rot img{position:absolute;display:block}
+
+/* ---------- шапка: аватар, имя, карусель уровней ---------- */
+.hero{position:relative;touch-action:pan-y;cursor:grab}
+.hero.drag{cursor:grabbing}
+.avatar{position:relative;width:60px;height:60px;margin:0 auto;border-radius:100px;overflow:hidden;background:linear-gradient(180deg,#b6a797,#73624e 140%)}
+.avatar img{position:absolute;left:-17.7%;top:-6.03%;width:129.78%;height:129.78%}
+.name{margin:8px 0 0;height:24px;font-weight:500;font-size:20px;line-height:24px;letter-spacing:.18px;text-align:center;color:var(--t1)}
+.levels{position:relative;height:68px;margin-top:18px}
+.lv{position:absolute;left:35.5px;top:0;width:304px;will-change:transform;--a:0}
+.lv-ext{position:absolute;left:0;width:304px;opacity:var(--a);pointer-events:none}
+.lv-card{position:relative;height:68px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:24px;background:var(--card);box-shadow:0 1.8px 3.6px #0000000a,0 3.6px 18px #00000005}
+.lv-txt{flex:1;display:flex;flex-direction:column;gap:2px;opacity:calc(.5 + .5*var(--a))}
+.lv-txt b{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.08px;color:color-mix(in srgb,#ffffffe0 calc(var(--dk)*100%),#030306e0);white-space:nowrap}
+.lv-txt span{font-size:12px;line-height:16px;letter-spacing:.2px;color:var(--t2);white-space:nowrap}
+.lv-card>img{flex:none;width:48px;height:48px}
+.lv-card>i{flex:none;width:49px;height:49px}
+.bar{height:4px;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%}
+/* Alfa Only: подложка с прогрессом до Ultra */
+.lv[data-i="2"] .lv-ext{top:17px;height:109px;border-radius:0 0 24px 24px;background:#efeef6;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:10px 8px 16px}
+.lv-goal{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#0404138c;white-space:nowrap}
+.lv-goal u{text-decoration:none;display:flex;align-items:center;justify-content:center;width:38px;height:16px;border-radius:30px;background:#fff;font-weight:500}
+.lv-goal img{width:5.5px;height:9.167px;transform:rotate(180deg)}
+.lv[data-i="2"] .bar{margin:0 20px;background:#fff}
+.lv[data-i="2"] .bar>i{width:206px;background:linear-gradient(90deg,#837f7f -101.91%,#ab90f0)}
+/* А-Клуб: тёмная карточка с порогом входа */
+.lv[data-i="3"] .lv-ext{top:0;height:124px;border-radius:24px;background:linear-gradient(90deg,rgba(113,0,5,.1) 13.942%,rgba(230,67,57,0)),linear-gradient(rgba(95,90,90,.02),rgba(95,90,90,.02)),linear-gradient(rgba(26,26,26,.81),rgba(26,26,26,.81));padding:78px 8px 6px;display:flex;flex-direction:column;gap:8px}
+.lv[data-i="3"] .lv-card{padding:16px}
+.lv[data-i="3"] .lv-goal{color:#e9e9fa5e;letter-spacing:.06px;height:16px;position:relative}
+.lv[data-i="3"] .lv-goal img{position:absolute;left:253px;top:4px}
+.lv[data-i="3"] .bar{margin:0 20px;background:#2a2525}
+.lv[data-i="3"] .bar>i{width:100%;background:linear-gradient(90deg,#00000066 -101.91%,#ec2d2066)}
+
+/* ---------- панели привилегий ---------- */
+.panels{position:relative;margin-top:24px}
+.panel{position:absolute;left:0;top:0;width:375px;opacity:0;visibility:hidden;will-change:opacity,transform}
+.h{margin:0;font-weight:500;font-size:16px;line-height:24px;letter-spacing:.18px;text-align:center;color:#030306e0}
+.tiers{position:relative;display:flex;gap:4px;width:max-content;margin:16px auto 0;padding:2px;border-radius:32px;background:#f4f4f4}
+.tiers .pill{position:absolute;left:2px;top:2px;width:70px;height:31px;border-radius:32px;background:#fff;transition:transform .36s cubic-bezier(.3,1.35,.5,1)}
+.tier{position:relative;width:70px;height:31px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:32px;font-weight:500;font-size:14px;line-height:18px;color:#535353;transition:color .2s}
+.tier.on{color:#000000f0}
+.tier img{width:8.749px;height:6.718px}
+.hs{display:flex;gap:8px;padding:0 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px;-webkit-overflow-scrolling:touch}
+.hs>*{flex:none;scroll-snap-align:start}
+.pc{position:relative;height:156px;width:160px;border-radius:24px;overflow:hidden;isolation:isolate;transform:translateZ(0)}
+.pc>*{position:absolute}
+.pc img{position:absolute}
+.pc-sh{filter:drop-shadow(0 1.8px 3.6px #0000000a) drop-shadow(0 3.6px 18px #00000005)}
+.pc-t{left:0;top:0;right:0;padding:14px 16px 0;display:flex;flex-direction:column;gap:2px;z-index:2}
+.pc-t b{font-weight:500;font-size:17px;line-height:22px;letter-spacing:.1px;color:#030306e0}
+.pc-t span{font-size:13px;line-height:18px;color:#0404138c}
+.pc-logo{left:12px;bottom:12px;width:56px;height:56px;border-radius:16px;overflow:hidden;z-index:2}
+.pc-logo img{inset:0;width:100%;height:100%;object-fit:cover}
+.pc.tall{height:182px}
+.pc.tall .pc-t{padding:16px 16px 0}
+.pc.tall .pc-t b{font-size:14px;line-height:18px;letter-spacing:.27px;color:#353942}
+.pc.tall .pc-t span{font-size:12px;line-height:15px;letter-spacing:-.08px;color:#827d94}
+.pc.dk .pc-t b{color:#fffffff0}
+.pc.dk .pc-t span{color:#eeeefb8c}
+.choice{margin:16px 16px 0;position:relative;display:flex;align-items:center;justify-content:space-between;padding:16px;border-radius:24px;overflow:hidden;background:linear-gradient(85.2deg,rgba(238,237,255,.5),rgba(228,240,255,.5)),#efeef3}
+.choice div{display:flex;flex-direction:column;gap:4px;width:207px}
+.choice b{font-weight:500;font-size:14px;line-height:16px;letter-spacing:.17px;color:#353942;white-space:nowrap}
+.choice span{font-size:14px;line-height:20px;letter-spacing:.17px;color:#0404138c;white-space:nowrap}
+.choice button{position:relative;flex:none;width:96px;height:40px;border-radius:24px;background:#fff;font-weight:500;font-size:14px;line-height:20px;letter-spacing:.07px;color:#222222f0}
+.list{padding:0 20px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0}
+.rt{flex:1;display:flex;flex-direction:column;gap:2px}
+.rt b{font-weight:400;font-size:14px;line-height:18px;color:#030306e0}
+.rt span{font-size:13px;line-height:16px;color:#0404138c;white-space:nowrap}
+.row em{flex:none;font-style:normal;font-weight:500;font-size:13px;line-height:20px;letter-spacing:.06px;padding:4px 8px;border-radius:40px;background:#f2f3f5;color:#030306e0;white-space:nowrap}
+.ic{position:relative;display:block;flex:none;width:32px;height:32px}
+.ic.clip{overflow:hidden}
+.ic img,.ic span{position:absolute;display:block}
+.all{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;height:44px;border-radius:24px;background:#212124;font-weight:500;font-size:14px;line-height:20px;letter-spacing:.04px;color:#fffffff0;white-space:nowrap}
+.all i{font-style:normal;color:#646363f0}
+.tap{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.tap:active,.tap:has(.hsw:active){transform:scale(.965);filter:brightness(.94)}
+/* тёмная панель А-Клуба */
+.panel.dk .h{color:#fffffff0;letter-spacing:-.15px}
+.panel.dk .tiers{background:#212121}
+.panel.dk .tiers .pill{background:#2f2f32}
+.panel.dk .tier{color:#eeeefb8c}
+.panel.dk .tier.on{color:#fffffff0}
+.panel.dk .rt b{color:#f1f1f1}
+.panel.dk .rt span{color:#898989bf}
+.panel.dk .row em{background:#212124;color:#ffffffe0}
+.panel.dk .choice{background:linear-gradient(90deg,rgba(82,10,13,.2) 13.942%,rgba(230,67,57,0)),rgba(91,91,91,.3)}
+.panel.dk .choice b{color:#fff}
+.panel.dk .choice span{font-size:13px;line-height:16px;letter-spacing:0;color:#eeeefb8c}
+.panel.dk .choice button{background:#1d1d20;color:#fffffff0}
+
+/* ---------- блоки под привилегиями ---------- */
+.more{overflow:hidden}
+.more-in{padding:24px 20px 0;display:flex;flex-direction:column;gap:24px}
+.more h2{margin:8px 0 0;font-weight:500;font-size:20px;line-height:28px;letter-spacing:-.15px;text-align:center;color:#030306e0}
+.sal{display:flex;flex-direction:column;gap:16px;padding:20px 16px 16px;border-radius:28px;background:#fff;box-shadow:0 4px 16px #03030614;overflow:hidden}
+.sal-h b{display:block;font-weight:500;font-size:18px;line-height:24px;letter-spacing:-.12px;color:#030306e0}
+.sal-h span{display:block;margin-top:4px;font-size:14px;line-height:18px;color:#0404138c}
+.soft{background:#fff;border-radius:24px;box-shadow:0 2px 4px #0000000a,0 4px 20px #00000005}
+.inc{height:78px;display:flex;align-items:center;justify-content:space-between;padding:16px}
+.inc b{display:block;font-weight:500;font-size:19px;line-height:24px;letter-spacing:.18px;color:#030306e0}
+.inc span{display:block;margin-top:2px;font-size:14px;line-height:18px;letter-spacing:-.08px;color:#0404138c}
+.inc img{width:24px;height:24px}
+.offers{display:flex;gap:8px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 16px}
+.offers>*{flex:none;scroll-snap-align:start}
+.of{height:78px;display:flex;align-items:center;border-radius:24px}
+.of b{display:block;font-weight:500;font-size:16px;line-height:22.4px;letter-spacing:.045px;color:#0e0e0e}
+.of span{display:block;color:#0404138c}
+.of1{width:303px;gap:10px;padding:16px 16px 16px 0;background:#def5ff}
+.of1 span{margin-top:2px;font-size:12px;line-height:18px}
+.of1 .pic{position:relative;flex:none;width:78px;height:78px;overflow:hidden;border-bottom-left-radius:24px}
+.of1 .pic *{position:absolute}
+.of2{width:308px;gap:16px;padding:16px;background:#ffd8c8}
+.of2 span{margin-top:4px;font-size:14px;line-height:16px}
+.of2 .pic{position:relative;flex:none;width:50.73px;height:50.73px}
+.of2 .pic *{position:absolute}
+.acts{display:flex;gap:4px}
+.acts button{position:relative;flex:1;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:16px;letter-spacing:.33px;color:#030306e0;text-align:center}
+.acts img{width:24px;height:24px}
+.grey{position:relative;display:flex;align-items:center;justify-content:center;height:44px;border-radius:24px;background:#f2f3f5;font-weight:500;font-size:14px;line-height:20px;letter-spacing:.04px;color:#030306e0}
+.seg{display:flex;flex-direction:column;align-items:center;gap:20px;padding:16px 12px 12px;border-radius:32px;overflow:hidden}
+.seg h3{margin:0;font-weight:500;font-size:16px;line-height:20px;letter-spacing:-.08px;text-align:center;color:#030306e0}
+.seg-mid{display:flex;flex-direction:column;align-items:center;gap:13px;width:100%}
+.seg-row{display:flex;gap:6px;align-items:center;justify-content:center;width:100%}
+.seg-row>i{flex:none;width:303px;height:65px;border-radius:20px;background:#ffffff8c}
+.seg-card{flex:none;width:280px;height:78px;display:flex;align-items:center;gap:10px;padding:16px 16px 16px 0;border-radius:24px;background:#fff}
+.seg-card .pic{position:relative;flex:none;width:78px;height:78px;overflow:hidden;border-bottom-left-radius:24px}
+.seg-card .pic img{position:absolute}
+.seg-card b{display:block;font-weight:500;font-size:14px;line-height:18px;letter-spacing:.27px;color:#0e0e0e}
+.seg-card span{display:block;margin-top:2px;font-size:12px;line-height:16px;letter-spacing:.06px;color:#0404138c}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:305px}
+.tags span{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:40px;background:#ffffffb3;font-size:13px;line-height:18px;color:#4b4b4b;white-space:nowrap}
+.tags span img{width:20px;height:20px}
+.tags u{text-decoration:none;display:flex;align-items:center;height:30px;padding:0 10px;border-radius:40px;background:#ffffff80;font-size:14px;line-height:18px;color:#4b4b4b99}
+.seg .all{width:100%;line-height:18px;letter-spacing:.27px}
+.seg-p{background:url("data:image/svg+xml;utf8,<svg viewBox='0 0 335 345' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.049996 -28.785 151.45 0.23403 179 352.59)'><stop stop-color='rgba(255,144,0,0.33)' offset='0.17456'/><stop stop-color='rgba(255,169,56,0.2475)' offset='0.38092'/><stop stop-color='rgba(255,194,112,0.165)' offset='0.58728'/><stop stop-color='rgba(254,244,224,0)' offset='1'/></radialGradient></defs></svg>") 0 0/100% 100%,#ffefd9}
+.seg-s{background:url("data:image/svg+xml;utf8,<svg viewBox='0 0 335 345' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.049996 -28.785 151.45 0.23403 179 352.59)'><stop stop-color='rgba(60,255,0,0.33)' offset='0'/><stop stop-color='rgba(101,250,64,0.2475)' offset='0.25'/><stop stop-color='rgba(142,245,127,0.165)' offset='0.5'/><stop stop-color='rgba(224,235,254,0)' offset='1'/></radialGradient></defs></svg>") 0 0/100% 100%,#d1f1d7}
+.seg-b{background:url("data:image/svg+xml;utf8,<svg viewBox='0 0 335 345' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.049996 -28.785 151.45 0.23403 179 352.59)'><stop stop-color='rgba(0,72,255,0.33)' offset='0'/><stop stop-color='rgba(56,113,255,0.2475)' offset='0.25'/><stop stop-color='rgba(112,154,255,0.165)' offset='0.5'/><stop stop-color='rgba(224,235,254,0)' offset='1'/></radialGradient></defs></svg>") 0 0/100% 100%,#e3e6fe}
+
+/* ---------- верхняя панель ---------- */
+.top{position:absolute;left:0;top:0;width:375px;height:104px;pointer-events:none;z-index:5}
+.top .cut{position:absolute;left:0;top:0;width:375.127px;height:80.027px}
+.sb{position:absolute;left:0;top:0;width:375.127px;height:48.016px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px}
+.sb b{width:48px;text-align:center;font:600 14.005px/17px -apple-system,"SF Pro Text",Inter,sans-serif;letter-spacing:-.28px;color:#f2f3f5}
+.sb img{width:77.696px;height:13.004px}
+.tb{position:absolute;top:64px;width:40px;height:40px;border-radius:40px;background:#ffffff6e;pointer-events:auto}
+.tb::before,.tb::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tb::before{background:#fff;box-shadow:0 1.8px 7.2px #0000000a,0 3.6px 36px 7px #00000005;opacity:var(--a0)}
+.tb::after{background:#2d2323;opacity:var(--dk)}
+.tb img{position:absolute;left:8px;top:8px;width:24px;height:24px;z-index:1}
+.tb img+img{opacity:var(--dk)}
+.tb.l{left:20px}.tb.r{right:20px}
+
+/* ---------- нижняя навигация ---------- */
+.fade{position:absolute;left:0;bottom:0;width:375px;height:75px;pointer-events:none;z-index:4;background:linear-gradient(180deg,#fcfcfc00 14.458%,#fcfcfc);opacity:calc(1 - var(--dk))}
+.nav{position:absolute;left:0;bottom:0;width:375px;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5}
+.nav::before,.nav::after{content:"";position:absolute;inset:0;z-index:-1}
+.nav::before{background:linear-gradient(180deg,#ffffff00,#fff 72.669%);opacity:calc(1 - var(--dk))}
+.nav::after{background:linear-gradient(180deg,#15151700,#151517 72.669%);opacity:var(--dk)}
+.tabs{width:100%;display:flex;padding:4px;border-radius:31px;background:color-mix(in srgb,#29292c calc(var(--dk)*100%),#fff);filter:drop-shadow(0 2px 2.5px #00000026)}
+.tabs div{position:relative;flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:27px;font-weight:500;font-size:10px;line-height:12px;color:color-mix(in srgb,#eeeefb8c calc(var(--dk)*100%),#04041578)}
+.tabs div.on{background:color-mix(in srgb,#2f2f32 calc(var(--dk)*100%),#f8f8f8);color:color-mix(in srgb,#f2f3f5 calc(var(--dk)*100%),#212124)}
+.tabs i{position:relative;width:24px;height:24px}
+.tabs img{position:absolute;inset:0;width:24px;height:24px}
+.tabs img+img{opacity:var(--dk)}
+.tabs img:first-child{opacity:calc(1 - var(--dk))}
+.homeind{padding:10px 16px}
+.homeind i{display:block;width:108px;height:4px;border-radius:32px;opacity:.7;background:color-mix(in srgb,#f2f3f5 calc(var(--dk)*100%),#212124)}
+
+/* невидимый системный переключатель под пальцем: на iPhone он даёт тактильный щелчок */
+.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:.011;cursor:pointer;z-index:3}
+
+/* ---------- пульт стенда ---------- */
+.remote{width:260px;flex:none}
+.remote h1{margin:0 0 4px;font-size:20px;line-height:1.2;letter-spacing:-.3px}
+.remote p{margin:0 0 18px;font-size:13px;line-height:1.45;opacity:.6}
+.remote .lvls{display:flex;flex-direction:column;gap:6px}
+.remote button{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:rgba(127,127,135,.12);font-weight:500;font-size:14px;text-align:left;transition:background .2s,color .2s}
+.remote button i{width:8px;height:8px;border-radius:50%;flex:none}
+.remote button.on{background:#141416;color:#fff}
+@media(prefers-color-scheme:dark){.remote button.on{background:#ededf0;color:#141416}}
+.remote small{display:block;margin-top:16px;font-size:12px;line-height:1.45;opacity:.5}
+@media(max-width:760px){.remote{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="frame" id="frame">
+  <div class="device" id="device">
+   <div class="darkfill"></div>
+   <div class="scroll" id="scroll">
+    <div class="page">
+
+     <!-- фоны уровней -->
+     <div class="bg" data-i="0">
+      <div class="rot" style="left:76.26px;top:178.05px;width:223.358px;height:222.432px"><div style="width:218.784px;height:217.838px;transform:rotate(-178.78deg)"><img src="assets/b5d8a91e.svg" alt="" style="left:-32%;top:-32.13%;width:164%;height:164.26%"></div></div>
+     </div>
+     <div class="bg" data-i="1">
+      <div style="left:0;top:48px;width:375px;height:354px">
+       <div class="rot" style="position:absolute;left:135px;top:-87px;width:309.492px;height:302.903px"><div style="width:193px;height:242px;transform:rotate(-50.46deg)"><img src="assets/19a5d1cc.svg" alt="" style="left:-38.34%;top:-30.58%;width:176.68%;height:161.16%"></div></div>
+       <div class="rot" style="position:absolute;left:-69px;top:-91px;width:273.605px;height:281.414px"><div style="width:143.544px;height:249.449px;transform:rotate(42.01deg)"><img src="assets/2b2f0a13.svg" alt="" style="left:-51.55%;top:-29.67%;width:203.1%;height:159.34%"></div></div>
+       <img src="assets/92f15681.png" alt="" style="position:absolute;left:49px;top:-157px;width:278px;height:278px;filter:blur(67px);opacity:.4">
+       <div class="rot" style="position:absolute;left:21.54px;top:105.79px;width:333.295px;height:247.846px"><div style="width:328.256px;height:240.934px;transform:rotate(-178.78deg)"><img src="assets/ee6c29e1.svg" alt="" style="left:-21.32%;top:-29.05%;width:142.64%;height:158.1%"></div></div>
+      </div>
+     </div>
+     <div class="bg" data-i="2">
+      <div class="rot" style="left:76.26px;top:178.05px;width:223.358px;height:222.432px"><div style="width:218.784px;height:217.838px;transform:rotate(-178.78deg)"><img src="assets/b5d8a91e.svg" alt="" style="left:-32%;top:-32.13%;width:164%;height:164.26%"></div></div>
+      <div style="left:-85px;top:-376px;width:632px;height:707px;transform:scaleX(-1)"><img src="assets/d55b2333.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#ffffff00 71.082%,#fcfcfc 96.468%)"></div></div>
+     </div>
+     <div class="bg" data-i="3">
+      <div class="rot" style="left:-5.11px;top:108px;width:381.032px;height:234.896px"><div style="width:376.299px;height:226.961px;transform:rotate(-178.78deg)"><img src="assets/6a04f687.svg" alt="" style="left:-18.6%;top:-30.84%;width:137.2%;height:161.68%"></div></div>
+      <div style="left:109px;top:0;width:158px;height:151px"><img src="assets/da5c5842.svg" alt="" style="position:absolute;left:-148.1%;top:-154.97%;width:396.2%;height:409.94%"></div>
+     </div>
+
+     <!-- шапка -->
+     <div class="hero" id="hero">
+      <div class="avatar"><img src="assets/e9f3adac.png" alt=""></div>
+      <p class="name">Анна Павлова</p>
+      <div class="levels" id="levels">
+       <div class="lv" data-i="0">
+        <div class="lv-card"><div class="lv-txt"><b>Просто Выгода</b><span>Бесплатно</span></div><i></i></div>
+       </div>
+       <div class="lv" data-i="1">
+        <div class="lv-card"><div class="lv-txt"><b>Альфа-Выгода</b><span>Подключён One за 299 ₽ в месяц</span></div><img src="assets/951f3e6e.png" alt=""></div>
+       </div>
+       <div class="lv" data-i="2">
+        <div class="lv-ext">
+         <div class="lv-goal">Накопите ещё 2,3 млн ₽ и получите <u>Ultra</u><img src="assets/3360269d.svg" alt=""></div>
+         <div class="bar"><i></i></div>
+        </div>
+        <div class="lv-card"><div class="lv-txt"><b>Alfa Only</b><span>Подключён Max за 2999 ₽ в месяц</span></div><img src="assets/fffaa234.png" alt=""></div>
+       </div>
+       <div class="lv" data-i="3">
+        <div class="lv-ext">
+         <div class="lv-goal">Доступен за накопления от 50 млн<img src="assets/7c25d498.svg" alt=""></div>
+         <div class="bar"><i></i></div>
+        </div>
+        <div class="lv-card"><div class="lv-txt"><b>А-Клуб</b><span>Подключён Max бесплатно</span></div><img src="assets/26c64368.png" alt=""></div>
+       </div>
+      </div>
+     </div>
+
+     <!-- привилегии по уровням -->
+     <div class="panels" id="panels">
+
+      <section class="panel" data-i="0" style="padding-top:3px">
+       <h2 class="h">Ваши привилегии</h2>
+       <div class="list" data-list="0" style="margin-top:16px"></div>
+       <div style="padding:16px 16px 0"><button class="all tap" style="width:100%">Посмотреть все привилегии</button></div>
+      </section>
+
+      <section class="panel" data-i="1">
+       <h2 class="h">Ваши привилегии</h2>
+       <div class="tiers" data-own="0"><i class="pill"></i><button class="tier">One</button><button class="tier">Max</button></div>
+       <div class="hs" style="margin-top:24px">
+        <div class="pc-sh"><div class="pc" style="background:url(&quot;data:image/svg+xml;utf8,<svg viewBox='0 0 160 156' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23g)' opacity='0.4'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0.49985 -23.427 46.953 0.41437 86.5 229.12)'><stop stop-color='rgba(79,80,118,1)' offset='0.22684'/><stop stop-color='rgba(123,124,152,0.75)' offset='0.35042'/><stop stop-color='rgba(167,167,187,0.5)' offset='0.474'/><stop stop-color='rgba(255,255,255,0)' offset='0.72115'/></radialGradient></defs></svg>&quot;) 0 0/100% 100%,linear-gradient(180deg,#fff 10.897%,#e8e8e8 100%)">
+         <div class="pc-t"><b>5%</b><span>Кэшбэк<br>в Lamoda</span></div>
+         <div class="pc-logo"><img src="assets/c8698483.png" alt=""></div>
+         <div style="left:52px;top:70px;width:115.231px;height:112px">
+          <div class="rot" style="position:absolute;left:-46.31px;top:-70.41px;width:227.605px;height:227.605px"><div style="width:201.191px;height:201.191px;transform:rotate(8.12deg)"><img src="assets/68c66d79.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"></div></div>
+          <div class="rot" style="position:absolute;left:32px;top:31px;width:82.893px;height:44.438px"><div style="width:78.617px;height:29.481px;transform:rotate(-11.4deg);-webkit-mask:url(assets/5dda2d9b.png) -78.307px -101.408px/227.605px 227.605px no-repeat;mask:url(assets/5dda2d9b.png) -78.307px -101.408px/227.605px 227.605px no-repeat"><img src="assets/fdcf70c2.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"></div></div>
+         </div>
+        </div></div>
+        <div class="pc-sh"><div class="pc" style="background:url(&quot;data:image/svg+xml;utf8,<svg viewBox='0 0 160 156' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23g)' opacity='0.4'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0.49985 -23.427 46.953 0.41437 86.5 229.12)'><stop stop-color='rgba(26,155,0,1)' offset='0.22684'/><stop stop-color='rgba(40,162,16,0.9375)' offset='0.25773'/><stop stop-color='rgba(55,168,32,0.875)' offset='0.28863'/><stop stop-color='rgba(83,180,64,0.75)' offset='0.35042'/><stop stop-color='rgba(112,193,96,0.625)' offset='0.41221'/><stop stop-color='rgba(140,205,128,0.5)' offset='0.474'/><stop stop-color='rgba(255,255,255,0)' offset='0.72115'/></radialGradient></defs></svg>&quot;) 0 0/100% 100%,linear-gradient(180deg,#fff 38.782%,#e1fcd4 100%)">
+         <div class="pc-t"><b>10%</b><span>Кэшбэк<br>во Вкусно и точка</span></div>
+         <div class="pc-logo"><img src="assets/4547391d.png" alt=""><img src="assets/5b84d40b.png" alt=""></div>
+         <img src="assets/a919139f.png" alt="" style="left:62px;top:86px;width:111px;height:121px">
+        </div></div>
+        <div class="pc-sh"><div class="pc" style="background:linear-gradient(180deg,#fff 49.148%,#fff7d9 95.17%)">
+         <div class="pc-t" style="padding-top:16px"><b>20%</b><span>Кэшбэк<br>за заказ Продуктов</span></div>
+         <img src="assets/5278852e.png" alt="" style="left:0;top:33.85px;width:199.064px;height:182px;mix-blend-mode:soft-light;opacity:.47">
+         <img src="assets/71d91e8b.png" alt="" style="left:0;top:0;width:198.997px;height:215.538px;object-fit:cover">
+         <div class="pc-logo"><img src="assets/21e741a5.png" alt="" style="left:-2.59%;top:0;width:103.45%;height:103.45%"></div>
+        </div></div>
+       </div>
+       <div class="list" data-list="1" style="margin-top:16px"></div>
+       <div style="padding:8px 16px 0"><button class="all tap" style="width:100%">Поcмотреть все привилегии</button></div>
+      </section>
+
+      <section class="panel" data-i="2" style="padding-top:2px">
+       <h2 class="h">Ваши привилегии</h2>
+       <div class="tiers" data-own="1" style="margin-top:12px"><i class="pill"></i><button class="tier">One</button><button class="tier">Max</button><button class="tier">Ultra</button><button class="tier">Elite</button></div>
+       <div class="hs" style="margin-top:24px">
+        <div class="pc tall" style="width:159px;background:#d8d6f1">
+         <img src="assets/0f22c073.jpg" alt="" style="left:-30.22%;top:1.76%;width:148.21%;height:117.49%">
+         <div style="left:-31px;top:-19px;width:228px;height:122px;transform:rotate(180deg);filter:blur(12px);background:linear-gradient(180deg,#efeef300 12%,#efeef3 40%)"></div>
+         <div class="pc-t"><b>Alfa Only Lounge Шереметьево</b></div>
+        </div>
+        <div class="pc tall" style="width:155px;background:#d8d6f1">
+         <img src="assets/60ec0907.jpg" alt="" style="left:-.03%;top:-4.42%;width:99.87%;height:108.63%">
+         <div style="left:-2.5px;top:0;width:167px;height:98px;transform:rotate(180deg);background:linear-gradient(182.088deg,rgba(255,255,255,.01) 4.7235%,#f5f5fb 97.075%),linear-gradient(180deg,rgba(220,222,234,0),#fff)"></div>
+         <div class="pc-t"><b style="font-size:14px;line-height:16px;letter-spacing:.17px;color:#404551">ЦУМ</b><span>Все тренды сезона<br>с кэшбэком до 20%</span></div>
+        </div>
+        <div class="pc tall" style="width:164px;background:linear-gradient(180deg,#f5f5fb 38.187%,#e7e1ff)">
+         <div class="pc-t" style="gap:4px"><b style="width:130px">Барабан привилегий</b><span>Кэшбэк до 100%</span></div>
+         <div style="left:-2px;top:91px;width:168px;height:156px"><img src="assets/7b37186c.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"><img src="assets/c32f3e32.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"></div>
+        </div>
+       </div>
+       <div class="choice"><div><b>Привилегии на выбор</b><span>Такси, рестораны и покупки</span></div><button class="tap">Выбрать</button></div>
+       <div class="list" data-list="2" style="margin-top:16px"></div>
+       <div style="padding:16px 20px 0"><button class="all tap" style="width:100%">Поcмотреть все привилегии <i>+20</i></button></div>
+      </section>
+
+      <section class="panel dk" data-i="3">
+       <h2 class="h">Ваши привилегии</h2>
+       <div class="tiers" data-own="1"><i class="pill"></i><button class="tier">One</button><button class="tier">Max</button><button class="tier">Ultra</button><button class="tier">Elite</button></div>
+       <div class="hs" style="margin-top:24px">
+        <div class="pc tall dk" style="width:158px;background:#1c1b1c">
+         <img src="assets/080e7714.jpg" alt="" style="left:-28.91%;top:7.14%;width:157.24%;height:95.05%">
+         <div style="left:-31px;top:-19px;width:228px;height:97px;transform:rotate(180deg);filter:blur(12px);background:linear-gradient(180deg,#27272a00 -7.732%,#1c1b1ce6 9.047%,#1c1b1ce6 74.49%)"></div>
+         <div class="pc-t"><b style="color:#f3f3f4">Клубный дом MAISON</b></div>
+        </div>
+        <div class="pc tall dk" style="width:155px;background:linear-gradient(180deg,#1c1b1c 70.876%,#391411)">
+         <img src="assets/2dde2eb5.png" alt="" style="left:2.7%;top:36.31%;width:100.23%;height:66.08%">
+         <div class="pc-t"><b style="font-size:14px;line-height:16px;letter-spacing:.17px">ЦУМ</b><span>Все тренды сезона<br>с кэшбэком до 20%</span></div>
+        </div>
+        <div class="pc tall dk" style="width:160px;background:linear-gradient(180deg,#1c1b1c 70.876%,#792620)">
+         <div class="pc-t" style="gap:4px"><b style="width:130px">Барабан привилегий</b><span>Кэшбэк до 100%</span></div>
+         <div style="left:1px;top:94px;width:163px;height:156px"><img src="assets/7b37186c.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"><img src="assets/cd39ac4d.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"></div>
+        </div>
+       </div>
+       <div class="choice"><div><b>Привилегии на выбор</b><span>Такси, рестораны и покупки</span></div><button class="tap">Выбрать</button></div>
+       <div class="list" data-list="3" style="margin-top:16px"></div>
+       <div style="padding:8px 16px 0"><button class="all tap" style="width:100%">Поcмотреть все привилегии <i>+25</i></button></div>
+      </section>
+     </div>
+
+     <!-- блоки под привилегиями (в макете есть только для светлых уровней) -->
+     <div class="more" id="more"><div class="more-in">
+      <div class="sal">
+       <div class="sal-h"><b>Ваша зарплата</b><span>Доход, полезные сервисы и предложения</span></div>
+       <div class="soft inc tap"><div><b>160 720 ₽</b><span>Начислено за октябрь</span></div><img src="assets/1a339f2a.svg" alt=""></div>
+       <div class="offers hs" style="gap:8px">
+        <div class="of of1">
+         <div class="pic">
+          <div class="rot" style="left:-3.14px;top:6.66px;width:52.849px;height:53.349px"><div style="width:44.64px;height:30.477px;transform:rotate(46.43deg);overflow:hidden"><img src="assets/53ef0b88.png" alt="" style="left:-25.96%;top:-45.7%;width:154.51%;height:181.05%"></div></div>
+          <div class="rot" style="left:-7px;top:10px;width:84.817px;height:84.817px"><div style="width:78.152px;height:78.152px;transform:rotate(-5.12deg)"><img src="assets/9b1f85b9.png" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"></div></div>
+          <div style="left:39.21px;top:30.48px;width:29.134px;height:15.693px"><img src="assets/44de984d.svg" alt="" style="left:-10.52%;top:-19.53%;width:121.04%;height:139.06%"></div>
+          <img src="assets/e38e6afb.png" alt="" style="left:37px;top:7px;width:36.655px;height:38.261px;object-fit:cover">
+         </div>
+         <div><b>Скидка до 900 ₽</b><span>Дарим за оформление<br>страховки от увольнения</span></div>
+        </div>
+        <div class="of of2">
+         <div class="pic"><img src="assets/afbb115c.png" alt="" style="left:3.115px;top:4.295px;width:43.94px;height:43.94px"><div style="left:3.115px;top:4.295px;width:43.94px;height:43.94px;overflow:hidden"><img src="assets/b9119201.png" alt="" style="left:-18.69%;top:-18.18%;width:135.65%;height:135.65%"></div></div>
+         <div><b>Скидка до 900 ₽</b><span>На страховку от увольнения</span></div>
+        </div>
+       </div>
+       <div class="acts">
+        <button class="soft tap"><img src="assets/0750c05f.svg" alt="">Взять из<br>зарплаты</button>
+        <button class="soft tap"><img src="assets/27d1eae9.svg" alt="">Посчитать<br>отпускные</button>
+        <button class="soft tap"><img src="assets/e9264f7d.svg" alt="">Все сервисы</button>
+       </div>
+       <button class="grey tap">Привилегии за зарплату</button>
+      </div>
+      <h2>Больше пользы от банка</h2>
+      <div class="seg seg-p">
+       <h3>Получайте пенсию<br>с заботой о ваших финансах</h3>
+       <div class="seg-mid">
+        <div class="seg-row"><i></i><div class="seg-card"><div class="pic"><img src="assets/0a3a6dd0.png" alt="" style="left:-26.61%;top:11.9%;width:132.81%;height:99.57%"></div><div><b>Дарим 3 000 ₽</b><span>За перевод пенсии через Социальный фонд</span></div></div><i></i></div>
+        <div class="tags"><span><img src="assets/b28f20be.svg" alt="">До 100% возврат трат в аптеках</span><span><img src="assets/ec5a966d.svg" alt="">Бесплатные уведомления по карте</span><span><img src="assets/b247de51.svg" alt="">Вклад со ставкой до 13,62%</span><u>+6</u></div>
+       </div>
+       <button class="all tap">Получать пенсию на карту</button>
+      </div>
+      <div class="seg seg-s">
+       <h3>Работайте на себя<br>с удобным приложением</h3>
+       <div class="seg-mid">
+        <div class="seg-row"><i style="background:#ffffff80"></i><div class="seg-card"><div class="pic"><img src="assets/ffbf2003.png" alt="" style="left:-497.71%;top:42.41%;width:595.54%;height:476.43%;transform:rotate(180deg)"><img src="assets/12d1e85d.png" alt="" style="left:1.14%;top:29.12%;width:70.92%;height:70.86%"></div><div><b>До 100% кэшбэка</b><span>Дарим за оплату налога<br>для самозанятых</span></div></div><i style="background:#ffffff80"></i></div>
+        <div class="tags"><span><img src="assets/4d5dfb16.svg" alt="">CRM-система для анализа прибыли</span><span><img src="assets/3bb24723.svg" alt="">Бесплатные курсы как начать своё дело</span><span><img src="assets/63f11288.svg" alt="">Конструктор рекламы</span><u>+6</u></div>
+       </div>
+       <button class="all tap">Зарегистрировать самозанятость</button>
+      </div>
+      <div class="seg seg-b">
+       <h3>Развивайте дело<br>с поддержкой от банка</h3>
+       <div class="seg-mid">
+        <div class="seg-row"><i style="background:#ffffff80"></i><div class="seg-card"><div class="pic"><img src="assets/e8dd4f0a.png" alt="" style="left:-16.92%;top:.56%;width:122.76%;height:134.64%"></div><div><b>Скидка 10% к ставке</b><span>Кредит на развитие<br>вашего бизнеса до 30 млн ₽</span></div></div><i style="background:#ffffff80"></i></div>
+        <div class="tags"><span><img src="assets/92e47c5b.svg" alt="">1% эквайринг ежемесячно</span><span><img src="assets/97c7acbf.svg" alt="">Кредитная бизнес-карта до 1 млн ₽</span><span><img src="assets/2b1f5a93.svg" alt="">Овердрафт до 20 млн ₽</span><u>+6</u></div>
+       </div>
+       <button class="all tap">Зарегистрировать бизнес</button>
+      </div>
+     </div></div>
+
+    </div>
+   </div>
+
+   <!-- верхняя панель -->
+   <div class="top">
+    <img class="cut" src="assets/a3c7021a.svg" alt="">
+    <div class="sb"><b>9:41</b><img src="assets/9bf8c47b.svg" alt=""></div>
+    <button class="tb l tap" aria-label="Назад"><img src="assets/63fa902c.svg" alt=""><img src="assets/0bc0dd82.svg" alt=""></button>
+    <button class="tb r tap" aria-label="Настройки"><img src="assets/10e66eab.svg" alt=""><img src="assets/e484dbe1.svg" alt=""></button>
+   </div>
+
+   <!-- нижняя навигация -->
+   <div class="fade"></div>
+   <div class="nav">
+    <div class="tabs">
+     <div class="on"><i><img src="assets/02ec93e4.svg" alt=""><img src="assets/e7a561e9.svg" alt=""></i>Профиль</div>
+     <div><i><img src="assets/ccfd78e9.svg" alt=""><img src="assets/7d853c9b.svg" alt=""></i>Документы</div>
+     <div><i><img src="assets/e3f083f2.svg" alt=""><img src="assets/ad4f5f8d.svg" alt=""></i>Безопасность</div>
+    </div>
+    <div class="homeind"><i></i></div>
+   </div>
+  </div>
+ </div>
+
+ <aside class="remote">
+  <h1>Концепт нового профиля</h1>
+  <p>Листайте карточку уровня вбок — меняются фон, тема и привилегии.</p>
+  <div class="lvls" id="remote">
+   <button><i style="background:#c9c9cf"></i>Просто Выгода</button>
+   <button><i style="background:#f0344f"></i>Альфа-Выгода</button>
+   <button><i style="background:#ab90f0"></i>Alfa Only</button>
+   <button><i style="background:#7a1410"></i>А-Клуб</button>
+  </div>
+  <small>Стрелки ← → на клавиатуре тоже переключают уровни. На телефоне прототип открывается на весь экран.</small>
+ </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), A='assets/';
+const html=document.documentElement, device=$('device'), frame=$('frame'), hero=$('hero'), levels=$('levels'), panelsEl=$('panels'), more=$('more');
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(STANDALONE)html.classList.add('standalone');
+
+/* ---------- иконки привилегий: слои и координаты из макета (иконка 32×32) ---------- */
+const img=(f,st)=>`<img src="${A}${f}" alt="" style="${st}">`;
+const full='inset:0;width:100%;height:100%;';
+const dot=(l,t)=>`<span style="left:${l}px;top:${t}px;width:39.02px;height:39.02px;-webkit-mask:url(${A}ad540bce.svg) 29.564px 21.521px/3.505px 3.505px no-repeat;mask:url(${A}ad540bce.svg) 29.564px 21.521px/3.505px 3.505px no-repeat">${img('fb922473.png',full+'object-fit:cover')}</span>`;
+const dm='-webkit-mask:url('+A+'f6290c2b.png) POS/33.412px 33.412px no-repeat;mask:url('+A+'f6290c2b.png) POS/33.412px 33.412px no-repeat;mix-blend-mode:multiply;';
+const IC={
+ card:`<i class="ic">${img('e9f66bb6.png','left:1.07px;top:2.43px;width:18.133px;height:27.63px;object-fit:cover')}<span style="left:15.28px;top:9.38px;width:16.827px;height:16.827px;mix-blend-mode:multiply;-webkit-mask:url(${A}c62d5ebe.svg) -13.451px -6.536px/17.367px 26.332px no-repeat;mask:url(${A}c62d5ebe.svg) -13.451px -6.536px/17.367px 26.332px no-repeat">${img('cb6e2f6d.svg','left:-3.51%;top:-3.51%;width:107.02%;height:107.02%')}</span>${img('4453bef2.png','left:14.44px;top:6.89px;width:18.524px;height:18.524px;object-fit:cover')}</i>`,
+ cats:`<i class="ic clip">${img('c6b40c7e.png','left:.34px;top:1.15px;width:31.02px;height:29.423px;object-fit:cover')}</i>`,
+ cats2:`<i class="ic">${img('c6b40c7e.png',full+'object-fit:cover')}</i>`,
+ cash:`<i class="ic"><span style="left:.98px;top:3.25px;width:31.589px;height:26.396px;overflow:hidden">${img('d3399e56.png','left:-1.41%;top:0;width:102.82%;height:100%')}</span></i>`,
+ maxcash:`<i class="ic clip">${img('d3399e56.png','left:-3.13%;top:7.6%;width:106.25%;height:84.8%')}</i>`,
+ drum:`<i class="ic clip">${img('722a44f1.png','left:0;top:2.53%;width:100%;height:97.9%')}</i>`,
+ limit:`<i class="ic">${img('132efcd1.png',full+'object-fit:contain;border-radius:14.441px')}</i>`,
+ rate:`<i class="ic">${img('d497fbcf.png',full)}</i>`,
+ dice:`<i class="ic">${img('3dd018a8.png',full+'object-fit:cover')}${img('f678c9ce.png',full)}</i>`,
+ mobile:`<i class="ic clip">${img('ef64465e.png','left:-.246px;top:-.246px;width:32.492px;height:32.492px')}${img('189445c8.png','left:-8px;top:-3px;width:42.188px;height:42.188px;object-fit:cover')}${img('78cbec61.png','left:-6.59px;top:-1.85px;width:39.888px;height:39.888px;object-fit:cover')}</i>`,
+ concierge:`<i class="ic">${img('4b24a803.png','left:.21px;top:2.5px;width:27.205px;height:27.205px')}${img('b612f0da.png','left:13.8px;top:7.58px;width:18.597px;height:14.462px;object-fit:cover;transform:scaleX(-1)')}</i>`,
+ car:`<i class="ic"><span style="left:-.352px;top:2.354px;width:33.244px;height:27.292px;overflow:hidden">${img('5f96b9fc.png','left:-6.11%;top:-23.56%;width:112.39%;height:142.99%')}</span></i>`,
+ sub:`<i class="ic"><span style="inset:0;overflow:hidden">${img('4b518287.png','left:-10.06%;top:-9.67%;width:117.8%;height:117.8%')}</span></i>`,
+ paper:`<i class="ic clip">${img('1c053f78.png','left:-3.02%;top:.77px;width:105.52%;aspect-ratio:78/71')}</i>`,
+ games:`<i class="ic">${img('979d58e0.png','left:-2.11px;top:-1.63px;width:36.264px;height:36.264px')}${dot(-10.36,-1.81)}${dot(-10.36,-11.63)}${dot(-15.3,-6.77)}${dot(-20.09,-1.81)}${dot(-20.09,-11.63)}</i>`,
+ lounge:`<i class="ic clip"><span style="left:.34px;top:1.15px;width:31.02px;height:29.423px;overflow:hidden">${img('742d980c.png','left:-9.86%;top:-20.89%;width:114.57%;height:130.7%')}</span></i>`,
+ drumdk:`<i class="ic clip">${img('ec77940f.png','left:-.98px;top:-.88px;width:33.412px;height:33.412px;object-fit:cover')}<span style="left:1.86px;top:1.93px;width:25.135px;height:7.695px;${dm.replace(/POS/g,'-2.837px -2.803px')}">${img('e8c638bb.svg',full)}</span><span style="left:2.42px;top:2.33px;width:24.44px;height:7.31px;${dm.replace(/POS/g,'-3.403px -3.209px')}">${img('7f126c90.svg','left:-1.66%;top:-16.93%;width:106.72%;height:133.86%')}</span></i>`
+};
+const LISTS=[
+ [['card','Бесплатное обслуживание','Дебетовой Альфа-Карты','Всегда'],['cats','Категории кэшбэка','До 5% каждый месяц','3 из 6'],['cash','Снятие наличных','В банкоматах без коммисии','До 1 млн ₽'],['drum','Бесплатные переводы','Через СБП','До 100 000 ₽']],
+ [['cats','Категории кэшбэка','До 5% каждый месяц','4 из 7'],['limit','Лимит кэшбэка','В категориях в месяц','7 000 ₽'],['drum','Бесплатные переводы','Через СБП','До 300 000 ₽'],['rate','Повышенная ставка','По накопительному счёту','+1%'],['dice','Розыгрыш призов','Каждый месяц','До 3 млн ₽']],
+ [['limit','Лимит кэшбэка','В категориях в месяц','До 30 000 ₽'],['cats','Категории кэшбэка','До 6% каждый месяц','5 из 8'],['rate','Повышенная ставка','По накопительному счёту','+2%'],['mobile','Альфа-Мобайл','Интернет и связь','Бесплатно'],['concierge','Консьерж-сервис','Всегда рядом','24/7'],['car','Компенсации поездок','Такси и каршеринга','2 поездки'],['sub','Подписка на выбор','Выбирайте нужное','Бесплатно'],['paper','Страхование','Кэшбэк на покупку','10%'],['games','Розыгрыш призов','Каждый месяц','10 млн ₽']],
+ [['lounge','Визиты в бизнес-залы','В аэропортах','Без лимита'],['cats2','Категории кэшбэка','Каждый месяц','5 из 7'],['drumdk','Барабан суперкэшбэка','Каждую неделю','2 прокрутки'],['maxcash','Максимальный кэшбэк','В категориях в месяц','До 7%'],['rate','Надбавка к ставке','По накопительному счёту','До +2%'],['limit','Лимит кэшбэка','Каждый месяц','До 30 000 ₽']]
+];
+document.querySelectorAll('[data-list]').forEach(el=>{
+ el.innerHTML=LISTS[+el.dataset.list].map(r=>`<div class="row">${IC[r[0]]}<div class="rt"><b>${r[1]}</b><span>${r[2]}</span></div><em>${r[3]}</em></div>`).join('');
+});
+
+/* ---------- хаптик ----------
+   Android — vibrate. iPhone (Safari 18+) — системный переключатель <input switch> даёт тактильный щелчок:
+   под кнопками лежит настоящий невидимый переключатель, а после жеста щёлкаем скрытым — iOS разрешает это
+   только сразу после касания, поэтому вызываем из обработчика отпускания пальца. */
+function haptic(ms){
+ try{if(typeof navigator.vibrate==='function'){navigator.vibrate(ms||14);return}}catch(e){}
+ try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+  document.head.appendChild(l);l.click();l.remove()}catch(e){}
+}
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+function hb(el,fn){
+ if(!TOUCH||typeof navigator.vibrate==='function'){el.addEventListener('click',()=>{haptic(12);fn&&fn()});return}
+ const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';
+ i.setAttribute('aria-label',el.getAttribute('aria-label')||el.textContent.trim());el.appendChild(i);
+ i.addEventListener('click',e=>e.stopPropagation());i.addEventListener('change',()=>fn&&fn());
+}
+
+/* ---------- масштаб: экран 375 pt под устройство ---------- */
+let S=1;
+function fit(){
+ const vw=innerWidth, vh=innerHeight, phone=vw<=500||(TOUCH&&vw<vh&&vw<=600);
+ html.dataset.mode=phone?'phone':'stand';
+ let h=812;
+ if(phone){S=vw/375;h=vh/S}else{S=Math.min(1,(vh-48)/812)}
+ frame.style.setProperty('--s',S);frame.style.setProperty('--h',h);
+ measure();
+}
+
+/* ---------- уровни: одна величина pos ведёт всё ---------- */
+const N=4, STEP=312, LVH=[68,68,126,124];
+const lv=[...levels.children], bgs=[...document.querySelectorAll('.bg')], panels=[...panelsEl.children], remote=[...$('remote').children];
+let pos=0, vel=0, target=0, raf=0, PH=[0,0,0,0], MH=0, cur=-1;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+function measure(){PH=panels.map(p=>p.offsetHeight);MH=more.firstElementChild.offsetHeight;render()}
+function at(arr){const p=clamp(pos,0,N-1), i=Math.floor(p), j=Math.min(N-1,i+1);return lerp(arr[i],arr[j],p-i)}
+function render(){
+ for(let i=0;i<N;i++){
+  const d=i-pos, ad=Math.min(1,Math.abs(d)), a=1-ad;
+  lv[i].style.transform=`translate3d(${d*STEP-Math.sign(d)*ad*16.87}px,0,0) scale(${1-.111*ad})`;
+  lv[i].style.setProperty('--a',a.toFixed(3));
+  lv[i].style.zIndex=a>.5?2:1;
+  bgs[i].style.opacity=a.toFixed(3);
+  const pa=clamp(1-Math.abs(d)*1.6,0,1), p=panels[i];
+  p.style.opacity=pa.toFixed(3);p.style.visibility=pa>0?'visible':'hidden';
+  p.style.transform=`translate3d(${d*36}px,0,0)`;p.style.pointerEvents=pa>.6?'auto':'none';
+ }
+ const dk=clamp(pos-2,0,1);
+ device.style.setProperty('--dk',dk.toFixed(3));
+ device.style.setProperty('--a0',clamp(1-pos,0,1).toFixed(3));
+ levels.style.height=at(LVH)+'px';
+ panelsEl.style.height=at(PH)+'px';
+ more.style.height=MH*(1-dk)+'px';more.style.opacity=(1-dk).toFixed(3);
+ const n=clamp(Math.round(pos),0,N-1);
+ if(n!==cur){cur=n;remote.forEach((b,i)=>b.classList.toggle('on',i===n));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#212124';
+  try{history.replaceState(null,'','#'+n)}catch(e){}}
+}
+/* пружина к целевому уровню */
+function tick(){
+ const k=170, c=24, dt=1/60;
+ vel+=(k*(target-pos)-c*vel)*dt;pos+=vel*dt;
+ if(Math.abs(target-pos)<.0008&&Math.abs(vel)<.01){pos=target;vel=0;raf=0;render();return}
+ render();raf=requestAnimationFrame(tick);
+}
+function go(i,v){target=clamp(i,0,N-1);if(v!==undefined)vel=v;if(!raf)raf=requestAnimationFrame(tick)}
+
+/* жест по шапке: горизонталь — карусель, вертикаль остаётся прокрутке */
+let g=null;
+hero.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ g={id:e.pointerId,x:e.clientX,y:e.clientY,p0:pos,dir:0,lx:e.clientX,lt:performance.now(),v:0,from:Math.round(target)};
+});
+hero.addEventListener('pointermove',e=>{
+ if(!g||e.pointerId!==g.id)return;
+ const dx=(e.clientX-g.x)/S, dy=(e.clientY-g.y)/S;
+ if(!g.dir){
+  if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){g.dir=1;g.x=e.clientX;g.p0=pos;cancelAnimationFrame(raf);raf=0;vel=0;hero.classList.add('drag');try{hero.setPointerCapture(g.id)}catch(_){}}
+  else if(Math.abs(dy)>8){g=null}
+  return;
+ }
+ const now=performance.now(), ddx=(e.clientX-g.lx)/S;
+ if(now>g.lt){g.v=.7*(-ddx/STEP/((now-g.lt)/1000))+.3*g.v;g.lx=e.clientX;g.lt=now}
+ let p=g.p0-(e.clientX-g.x)/S/STEP;
+ if(p<0)p=p*.3;else if(p>N-1)p=N-1+(p-N+1)*.3;      /* резинка на краях */
+ pos=p;render();
+});
+function end(e){
+ if(!g||e.pointerId!==g.id)return;
+ const was=g;g=null;hero.classList.remove('drag');
+ if(was.dir){
+  const v=performance.now()-was.lt>90?0:was.v;
+  let t=Math.round(pos+clamp(v*.18,-.6,.6));
+  t=clamp(t,was.from-1,was.from+1);t=clamp(t,0,N-1);
+  if(t!==was.from)haptic(16);
+  go(t,clamp(v,-9,9));
+ }else if(e.type==='pointerup'){
+  const c=e.target.closest('.lv');
+  if(c&&+c.dataset.i!==Math.round(target)){haptic(16);go(+c.dataset.i)}
+ }
+}
+hero.addEventListener('pointerup',end);hero.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.round(target)+1);if(e.key==='ArrowLeft')go(Math.round(target)-1)});
+remote.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+
+/* ---------- вкладки тарифа: One / Max / Ultra / Elite ---------- */
+document.querySelectorAll('.tiers').forEach(box=>{
+ const tabs=[...box.querySelectorAll('.tier')], pill=box.querySelector('.pill'), own=+box.dataset.own;
+ const ck=box.closest('.dk')?'c4f1b17d.svg':'c04adc77.svg';
+ tabs[own].insertAdjacentHTML('afterbegin',`<img src="${A}${ck}" alt="">`);
+ const set=i=>{tabs.forEach((t,k)=>t.classList.toggle('on',k===i));pill.style.transform=`translateX(${i*74}px)`};
+ set(own);
+ tabs.forEach((t,i)=>hb(t,()=>set(i)));
+});
+/* остальные кнопки: отклик нажатия и хаптик */
+document.querySelectorAll('.tap').forEach(b=>hb(b));
+
+/* ---------- запуск ---------- */
+const h0=parseInt(location.hash.slice(1),10);
+if(h0>=0&&h0<N){pos=target=h0}
+addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+addEventListener('load',measure);
+fit();
+</script>
+</body>
+</html>

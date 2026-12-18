@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="35.2649" height="21.8237" viewBox="0 0 35.2649 21.8237" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Intersect" filter="url(#filter0_f_0_1846)">
+<path d="M26.3751 3.06556C29.5917 3.06581 32.1993 5.67319 32.1993 8.88978V10.7404L30.3029 11.464C30.2215 11.4951 30.1572 11.5594 30.1261 11.6408L28.4064 16.1505C28.3546 16.2862 28.2148 16.3669 28.0714 16.3439L23.3058 15.5783C23.2196 15.5645 23.1313 15.5886 23.0636 15.6437L19.3195 18.6896C19.2068 18.7808 19.0453 18.7811 18.9327 18.6896L15.1886 15.6437C15.1208 15.5886 15.0326 15.5644 14.9464 15.5783L10.1818 16.3439C10.0384 16.3669 9.89856 16.2862 9.84681 16.1505L8.12708 11.6408C8.09593 11.5592 8.0309 11.4951 7.94935 11.464L3.43958 9.74427C3.30414 9.69242 3.22329 9.55253 3.24622 9.40931L4.01185 4.64368C4.02565 4.55748 4.00249 4.46922 3.94739 4.4015L3.06556 3.31653C3.60203 3.15354 4.17114 3.06558 4.76087 3.06556H26.3751Z" fill="#3D03A1"/>
+</g>
+<defs>
+<filter id="filter0_f_0_1846" x="0" y="0" width="35.2649" height="21.8237" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.53278" result="effect1_foregroundBlur_0_1846"/>
+</filter>
+</defs>
+</svg>
