@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="wallet">
+<path id="icon" d="M15.2357 5.5152L4.88215 6.44508C4.30729 6.51786 4.16667 6.85533 4.16667 7.27004V7.49973H15.8333C16.7538 7.49973 17.5 8.24592 17.5 9.1664V15.8331C17.5 16.7535 16.7538 17.4997 15.8333 17.4997H4.16667C3.24619 17.4997 2.5 16.7535 2.5 15.8331V7.27004C2.5 6.02591 3.00521 4.99963 4.64645 4.79516L13.4247 4.00677C14.3077 3.92746 15.0983 4.55337 15.2237 5.43106L15.2357 5.5152ZM12.5 12.5093C12.5 13.4426 13.2429 14.1664 14.1762 14.1664C15.1095 14.1664 15.8333 13.4426 15.8333 12.5093C15.8333 11.5759 15.1095 10.8331 14.1762 10.8331C13.2429 10.8331 12.5 11.5759 12.5 12.5093Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_25)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_25" x1="-13" y1="6" x2="22.9407" y2="0.986136" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>
