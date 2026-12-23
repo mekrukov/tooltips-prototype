@@ -322,13 +322,19 @@ function measure(){
  void row.offsetWidth;row.classList.remove('now');clampNow();
 }
 
-/* Подписи меняют ширину кнопок. Чтобы строка не «прыгала», держим на месте кнопку у левого края экрана:
-   пока идёт анимация, каждый кадр сдвигаем прокрутку на столько, на сколько сместилась эта кнопка. */
-function setOpen(o,instant){
+/* Подписи меняют ширину кнопок. Чтобы строка не «прыгала», одну кнопку держим на месте: пока идёт анимация,
+   каждый кадр сдвигаем прокрутку на столько, на сколько эта кнопка сместилась.
+   Если строку листают, держим кнопку под пальцем (px — его координата): прокрутка идёт за пальцем,
+   подписи раскрываются в сторону. Если подписи уходят сами — держим кнопку у левого края экрана. */
+function setOpen(o,instant,px){
  if(open===o&&!instant)return;open=o;
- let el=pills[pills.length-1];
- for(const p of pills){if(p.offsetLeft+p.offsetWidth>x+1){el=p;break}}
- const cut=el.offsetLeft<x-1&&el.classList.contains('a');          /* кнопка срезана краем и сама меняет ширину — держим её правый край */
+ let el=pills[pills.length-1], cut=false;
+ if(px!=null){
+  el=pills[0];for(const p of pills){if(p.getBoundingClientRect().left<=px)el=p;else break}
+ }else{
+  for(const p of pills){if(p.offsetLeft+p.offsetWidth>x+1){el=p;break}}
+  cut=el.offsetLeft<x-1&&el.classList.contains('a');               /* кнопка срезана краем и сама меняет ширину — держим её правый край */
+ }
  anch=instant?null:{el,right:cut,pos:cut?el.offsetLeft+el.offsetWidth:el.offsetLeft,until:performance.now()+(o?cfg.inn:cfg.out)*1000+350};
  row.classList.toggle('now',!!instant);
  row.classList.toggle('shut',!o);
@@ -346,7 +352,11 @@ function loop(t){
  const m=max();
  if(coast&&!drag){
   x+=v*dt;v*=Math.pow(.9955,dt);
-  if(x<0||x>m){const to=x<0?0:m;x+=(to-x)*Math.min(1,dt*.014);v*=.7;if(Math.abs(to-x)<.4){x=to;v=0}}
+  if(x<0||x>m){                                                    /* за краем: гасим скорость и возвращаем, дальше OVER не пускаем */
+   const to=x<0?0:m;v*=Math.pow(.55,dt/16);x+=(to-x)*Math.min(1,dt*.016);
+   if(Math.abs(x-to)>OVER){x=to+Math.sign(x-to)*OVER;v=0}
+   if(Math.abs(to-x)<.4){x=to;v=0}
+  }
   if(Math.abs(v)<.012&&x>=0&&x<=m){coast=false;release()}
  }else if(!drag){x=Math.min(Math.max(0,x),m)}
  put();
@@ -354,14 +364,15 @@ function loop(t){
 }
 
 /* взаимодействие началось / закончилось */
-function touch(){busyN++;clearTimeout(hideT);timerBar(false);if(!open)setOpen(true)}
+function touch(px){busyN++;clearTimeout(hideT);timerBar(false);if(!open)setOpen(true,false,px)}
+const OVER=44, VMAX=2.6;                                          /* предел вылета за край (pt) и скорости броска (pt/мс) */
 function release(){busyN=Math.max(0,busyN-1);if(!busyN)arm(cfg.hold2)}
 function arm(s){clearTimeout(hideT);timerBar(true,s*1000);hideT=setTimeout(()=>{if(!busyN)setOpen(false)},s*1000)}
 
 row.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
  if(coast){coast=false;v=0;release()}
- drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,dir:0,lx:e.clientX,lt:performance.now(),el:e.target.closest('.pill')};
+ drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,dir:0,lt:performance.now(),tr:[],el:e.target.closest('.pill')};
  if(drag.el)drag.el.classList.add('dn');
 });
 row.addEventListener('pointermove',e=>{
@@ -371,26 +382,30 @@ row.addEventListener('pointermove',e=>{
   if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){
    drag.dir=1;try{row.setPointerCapture(e.pointerId)}catch(_){}
    row.classList.add('drag');if(drag.el)drag.el.classList.remove('dn');
-   drag.sx=e.clientX;drag.x0=x;dx=0;touch();haptic(8);
+   drag.sx=e.clientX;drag.x0=x;dx=0;touch(e.clientX);haptic(8);
   }else{if(Math.abs(dy)>10){if(drag.el)drag.el.classList.remove('dn');drag=null}return}
  }
- const now=performance.now(), dtm=Math.max(1,now-drag.lt);
- v=.6*v+.4*(-(e.clientX-drag.lx)/S/dtm);drag.lx=e.clientX;drag.lt=now;
+ const now=performance.now();drag.lt=now;drag.tr.push(now,e.clientX);if(drag.tr.length>16)drag.tr.splice(0,2);
  const m=max();let nx=drag.x0-dx;
- if(nx<0)nx*=.35;else if(nx>m)nx=m+(nx-m)*.35;
+ if(nx<0)nx=-Math.min(OVER,-nx*.3);else if(nx>m)nx=m+Math.min(OVER,(nx-m)*.3);
  x=nx;put();e.preventDefault();
 });
 function up(e){
  if(!drag||e.pointerId!==drag.id)return;
  const d=drag;drag=null;row.classList.remove('drag');if(d.el)d.el.classList.remove('dn');
- if(d.dir){noClick=performance.now();if(performance.now()-d.lt>90)v=0;coast=true;kick();if(!VIB)haptic(8)}
+ if(d.dir){
+  /* скорость броска — по следу пальца за последние 90 мс, с пределом: пачка событий в один кадр не даёт «выстрела» */
+  const now=performance.now(), tr=d.tr;let i=tr.length-2;v=0;
+  if(i>=2&&now-tr[i]<90){let j=i;while(j>=2&&tr[i]-tr[j-2]<90)j-=2;const dtm=tr[i]-tr[j];if(dtm>=12)v=-(tr[i+1]-tr[j+1])/S/dtm}
+  v=Math.max(-VMAX,Math.min(VMAX,v));
+  noClick=now;coast=true;kick();if(!VIB)haptic(8)}
 }
 row.addEventListener('pointerup',up);row.addEventListener('pointercancel',up);
 row.addEventListener('click',e=>{if(performance.now()-noClick<350){e.preventDefault();e.stopPropagation();return}if(e.target.closest('.pill')){haptic(10);openSheet()}},true);
 row.addEventListener('wheel',e=>{
  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);
  if(!d)return;e.preventDefault();
- if(!wheelT)touch();clearTimeout(wheelT);wheelT=setTimeout(()=>{wheelT=0;release()},220);
+ if(!wheelT)touch(e.clientX);clearTimeout(wheelT);wheelT=setTimeout(()=>{wheelT=0;release()},220);
  x=Math.min(Math.max(0,x+d/S),max());put();
 },{passive:false});
 row.addEventListener('dragstart',e=>e.preventDefault());
