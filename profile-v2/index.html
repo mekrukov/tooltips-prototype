@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="stand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Профиль 2">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#212124">
+<title>Профиль: вариант 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/*
+Альтернативный вариант экрана «Профиль» (вариант 2). Текущий вариант лежит рядом, в ../profile/, и не меняется.
+Собран по замечаниям 23.12: экран рисуется под подключённый уровень, следующий уровень — предложение под шапкой,
+всё выровнено по левому краю, у каждого блока строка пояснения.
+Данные — из макета первого варианта. Чего в макете нет, показано заглушкой в квадратных скобках (.ph).
+Экран свёрстан в pt (375×812) и масштабируется под устройство целиком. Иконки и картинки берутся из ../profile/assets/.
+*/
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#e9e9ed;color:#141416;font:15px/1.5 "Alfa Interface Sans","Alfa Interface Sans Full",Inter,-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden}
+@media(prefers-color-scheme:dark){body{background:#101012;color:#ededf0}}
+img{display:block;max-width:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:left}
+h1,h2,h3,p,ul{margin:0;padding:0}
+li{list-style:none}
+
+/* ---------- стенд и телефон ---------- */
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px}
+.frame{position:relative;flex:none;width:calc(375px*var(--s,1));height:calc(var(--h,812)*1px*var(--s,1))}
+.device{position:absolute;left:0;top:0;width:375px;height:calc(var(--h,812)*1px);transform:scale(var(--s,1));transform-origin:0 0;overflow:hidden;border-radius:32px;background:#fcfcfc;box-shadow:0 0 0 1px #3f3e3e,0 30px 60px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;
+  --sb:48px;--ac:#f0344f;--t1:#030306e0;--t2:#04041399;--L:20px;
+  font-size:15px;line-height:20px;color:var(--t1)}
+html[data-mode=phone] body{background:#212124;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}
+html[data-mode=phone] .stage{display:block;padding:0}
+html[data-mode=phone] .device{border-radius:0;box-shadow:none}
+html[data-mode=phone] .remote{display:none}
+html.nosb .sb{visibility:hidden}
+html[data-mode=phone] .homeind{visibility:hidden}
+.scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar,.pg::-webkit-scrollbar{display:none}
+.page{position:relative;width:375px;margin-top:calc(var(--sb) - 48px);padding:56px 0 124px;transition:opacity .18s ease}
+.page.sw{opacity:0}
+.tint{position:absolute;left:0;top:0;width:375px;height:300px;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 16%,#fcfcfc),#fcfcfc);transition:background .4s}
+.tap{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.tap:active{transform:scale(.97);filter:brightness(.94)}
+
+/* проверочная линия левого края контента */
+.device.guide::after{content:"";position:absolute;left:var(--L);top:0;bottom:0;width:1px;background:#ff2d55;z-index:30;pointer-events:none}
+
+/* заглушка: данных нет в макете */
+.ph{font-style:normal;text-decoration:none;padding:0 4px;border-radius:6px;border:1px dashed #c98a00;color:#9a6700;background:#fff6dc;white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.of .ph{border-color:#ffd166;color:#ffd166;background:#ffd1661f}
+
+/* ---------- верх: кнопки и шапка ---------- */
+.tbs{position:relative;display:flex;justify-content:space-between;padding:0 var(--L)}
+.tb{position:relative;width:40px;height:40px;border-radius:40px;background:#fff;box-shadow:0 1.8px 7.2px #0000000a,0 3.6px 36px 7px #00000005}
+.tb img{position:absolute;left:8px;top:8px;width:24px;height:24px}
+.hd{position:relative;padding:8px var(--L) 0}
+.who{display:flex;align-items:center;gap:12px}
+.avatar{position:relative;flex:none;width:56px;height:56px;border-radius:100px;overflow:hidden;background:linear-gradient(180deg,#b6a797,#73624e 140%)}
+.avatar img{position:absolute;left:-17.7%;top:-6.03%;width:129.78%;height:129.78%}
+.nm{flex:1;font-weight:600;font-size:22px;line-height:28px;letter-spacing:-.3px}
+.my{position:relative;margin-top:14px}
+.my small{display:block;font-size:14px;line-height:18px;color:var(--t2)}
+.my h1{margin-top:2px;font-weight:600;font-size:26px;line-height:30px;letter-spacing:-.5px}
+.my p{margin-top:10px;font-size:15px;line-height:20px;color:var(--t1)}
+.sign{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;line-height:11px;text-align:center;color:var(--t2)}
+.sign i{display:block;width:40px;height:40px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--ac) 70%,#888);background:color-mix(in srgb,var(--ac) 10%,#fff)}
+.pay{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+.pay b{display:inline-block;padding:6px 12px;border-radius:40px;background:#212124;color:#fffffff0;font-weight:500;font-size:15px;line-height:20px}
+.pay b.free{background:#e3f6e8;color:#0b6b2c}
+.pay span{font-size:14px;line-height:19px;color:var(--t2)}
+
+/* ---------- блоки: заголовок и строка пояснения одинаковые везде ---------- */
+.blk{position:relative;margin-top:32px}
+.h2{font-weight:600;font-size:20px;line-height:24px;letter-spacing:-.25px}
+.ex{margin-top:4px;font-size:14px;line-height:19px;color:var(--t2)}
+.blk>.h2,.blk>.ex{padding:0 var(--L)}
+
+/* ---------- предложение следующего уровня: листается вбок ---------- */
+.pgw{margin-top:16px}
+.pg{position:relative;display:flex;gap:8px;margin-left:var(--L);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pg.free{scroll-snap-type:none}
+.pg .sp{flex:none;width:12px}
+.of{position:relative;flex:none;width:267px;scroll-snap-align:start;scroll-snap-stop:always;border-radius:28px;background:#1d1d21;color:#fffffff0;overflow:hidden;--f:1;--k:0}
+.of.last{width:335px}
+.of-f{display:flex;flex-direction:column;height:100%;padding:16px 16px 16px;opacity:var(--f)}
+.of small{display:block;font-size:13px;line-height:17px;color:#ffffff99}
+.of .h2{margin-top:4px}
+.of .ex{color:#ffffffa6}
+.of ul{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.of li{position:relative;padding-left:25px;font-size:15px;line-height:20px;letter-spacing:-.3px}
+.of li::before{content:"";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:18px;background:#ffffff24 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M5 9.4l2.6 2.6L13 6.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px no-repeat}
+.of li span{display:block;font-size:13px;line-height:17px;color:#ffffff8c}
+.how{margin-top:12px;font-size:14px;line-height:19px;color:#ffffffd9}
+.how b{font-weight:600;color:#fff}
+.pr{margin-top:6px}
+.pr-b{height:10px;border-radius:10px;background:#ffffff2e;overflow:hidden}
+.pr-b i{display:block;height:100%;border-radius:10px;background:#4be08a;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .25s}
+.go .pr-b i{transform:none}
+.pr-l{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;line-height:17px;color:#ffffffb3}
+.pr-l b{font-weight:600;color:#fff}
+.of .btn{margin-top:auto;font-size:14px;white-space:nowrap}
+.btn{display:block;width:100%;padding:13px 12px;border-radius:18px;background:#fff;color:#141416;font-weight:500;font-size:15px;line-height:20px;text-align:center}
+.of .gap{flex:1;min-height:12px}
+/* свёрнутый вид карточки, когда она выглядывает справа */
+.of-k{position:absolute;left:0;top:0;bottom:0;width:80px;padding:16px 2px 16px 12px;display:flex;flex-direction:column;gap:4px;opacity:var(--k);pointer-events:none;text-align:left}
+.of.pk .of-k{pointer-events:auto;cursor:pointer}
+.of-k small{font-size:13px;line-height:17px;color:#ffffff99}
+.of-k b{font-weight:600;font-size:15px;line-height:19px;letter-spacing:-.2px}
+.of-k span{font-size:12px;line-height:16px;color:#ffffffc7}
+.of-k i{flex:none;margin-top:auto;width:36px;height:36px;border-radius:36px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><path d='M12 18h12m-5-5 5 5-5 5' fill='none' stroke='%23141416' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/36px no-repeat}
+.dots{display:flex;align-items:center;gap:6px;margin-top:12px;padding:0 var(--L);font-size:13px;line-height:17px;color:var(--t2)}
+.dots button{width:8px;height:8px;border-radius:8px;background:#0404132e;transition:width .25s,background .25s}
+.dots button.on{width:22px;background:#212124}
+.dots span{margin-left:6px}
+/* верхний уровень: продавать нечего */
+.topc{margin:24px var(--L) 0;padding:18px 16px 16px;border-radius:28px;background:#1d1d21;color:#fffffff0}
+.topc .ex{color:#ffffffa6}
+.topc ul{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.topc li{position:relative;padding-left:26px;font-size:15px;line-height:20px}
+.topc li::before{content:"";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:18px;background:#4be08a url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M5 9.4l2.6 2.6L13 6.4' fill='none' stroke='%23141416' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px no-repeat}
+
+/* ---------- строка привилегии: один и тот же блок в профиле и в списке всех привилегий ---------- */
+.list{margin-top:12px;padding:0 var(--L)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0}
+.rt{flex:1;display:flex;flex-direction:column;gap:2px}
+.rt b{font-weight:500;font-size:15px;line-height:20px;color:var(--t1)}
+.rt span{font-size:13px;line-height:17px;color:var(--t2)}
+.ic{position:relative;display:block;flex:none;width:32px;height:32px}
+.ic.clip{overflow:hidden}
+.ic img,.ic span{position:absolute;display:block}
+.ic.gen{border-radius:10px;background:#2637580f url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M10.5 16.5l4 4 7-8' fill='none' stroke='%23212124' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/32px no-repeat}
+.btn2{display:block;width:calc(100% - var(--L)*2);margin:12px var(--L) 0;padding:14px 16px;border-radius:18px;background:#2637580f;color:var(--t1);font-weight:500;font-size:15px;line-height:20px;text-align:center}
+.btn2.dk{background:#212124;color:#fffffff0}
+.more{margin-top:8px;padding:0 var(--L);font-size:13px;line-height:17px;color:var(--t2)}
+
+/* ---------- неподвижное: статус-бар и нижняя навигация ---------- */
+.top{position:absolute;left:0;top:0;width:375px;height:104px;pointer-events:none;z-index:20;transform:translateY(calc(var(--sb) - 48px))}
+.top::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:80px;background:#212124}
+.top .cut{position:absolute;left:0;top:0;width:375.127px;height:80.027px}
+.sb{position:absolute;left:0;top:0;width:375.127px;height:48.016px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px}
+.sb b{width:48px;text-align:center;font:600 14.005px/17px -apple-system,"SF Pro Text",Inter,sans-serif;letter-spacing:-.28px;color:#f2f3f5}
+.sb img{width:77.696px;height:13.004px}
+.nav{position:absolute;left:0;bottom:0;width:375px;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5}
+.nav::before{content:"";position:absolute;inset:-20px 0 0;z-index:-1;background:linear-gradient(180deg,#fcfcfc00,#fcfcfc 62%)}
+.tabs{width:100%;display:flex;padding:4px;border-radius:31px;background:#fff;filter:drop-shadow(0 2px 2.5px #00000026)}
+.tabs div{position:relative;flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:27px;font-weight:500;font-size:10px;line-height:12px;color:#04041578;cursor:pointer}
+.tabs div.on{background:#f8f8f8;color:#212124}
+.tabs img{width:24px;height:24px}
+.homeind{padding:10px 16px}
+.homeind i{display:block;width:108px;height:4px;border-radius:32px;opacity:.7;background:#212124}
+
+/* ---------- второй экран: все привилегии и «что даёт уровень» ---------- */
+.scr{position:absolute;inset:0;z-index:8;background:#fcfcfc;transform:translate3d(100%,0,0);visibility:hidden;transition:transform .38s cubic-bezier(.2,.85,.25,1),visibility 0s .38s}
+.scr.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.85,.25,1)}
+.scr-sc{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--sb) + 16px) 0 40px}
+.scr-sc::-webkit-scrollbar{display:none}
+.scr.cta .scr-sc{padding-bottom:124px}
+.scr .tbs{justify-content:flex-start}
+.scr .h1{margin:16px var(--L) 0;font-weight:600;font-size:26px;line-height:30px;letter-spacing:-.5px}
+.scr .h1+.ex{padding:0 var(--L);margin-top:6px}
+.scr .blk{margin-top:24px}
+.secs{margin-top:16px;padding:0 var(--L)}
+.sec{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid #0404130f}
+.sec:last-child{border-bottom:0}
+.sec div{flex:1}
+.sec b{display:block;font-weight:500;font-size:17px;line-height:22px;letter-spacing:-.1px}
+.sec span{display:block;margin-top:2px;font-size:14px;line-height:19px;color:var(--t2)}
+.sec i{flex:none;width:24px;height:24px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 5l7 7-7 7' fill='none' stroke='%2304041399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/24px no-repeat}
+.grp{margin-top:24px;padding:0 var(--L);font-weight:600;font-size:20px;line-height:24px;letter-spacing:-.25px}
+.grp+.list{margin-top:6px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:20px var(--L) calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#fcfcfc00,#fcfcfc 34%)}
+.bar .btn{background:#212124;color:#fffffff0;height:52px;padding:16px}
+
+/* ---------- шторка «Что показать» и подсказка ---------- */
+.ov{position:absolute;inset:0;z-index:21;background:#0b0b1466;opacity:0;pointer-events:none;transition:opacity .3s}
+.device.sh-on .ov{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:22;padding:0 var(--L) calc(20px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:#fff;transform:translate3d(0,104%,0);visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.25,1),visibility 0s .4s}
+.device.sh-on .sheet{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.9,.25,1)}
+.sheet.drag{transition:none!important}
+.sh-hd{position:relative;margin:0 calc(var(--L)*-1);padding:22px var(--L) 6px;touch-action:none;cursor:grab}
+.sh-hd i{position:absolute;left:50%;top:8px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:#0404132e}
+.sh-ls{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.sh-ls button{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:16px;background:#2637580f;font-weight:500;font-size:15px;line-height:20px}
+.sh-ls button i{flex:none;width:10px;height:10px;border-radius:10px}
+.sh-ls button.on{background:#212124;color:#fffffff0}
+.sheet a{display:block;margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid #04041324;font-weight:500;font-size:15px;line-height:20px;color:var(--t1);text-decoration:none;text-align:center}
+.toast{position:absolute;left:var(--L);right:var(--L);bottom:112px;z-index:23;padding:12px 16px;border-radius:16px;background:#212124f2;color:#fff;font-size:14px;line-height:19px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:none}
+
+/* ---------- пульт на стенде ---------- */
+.remote{width:300px;flex:none}
+.remote h1{margin:0 0 6px;font-size:20px;line-height:1.2;letter-spacing:-.3px}
+.remote p{margin:0 0 4px;font-size:13px;line-height:1.45;opacity:.65}
+.remote h4{margin:18px 0 8px;font-weight:600;font-size:11px;line-height:1;letter-spacing:.6px;text-transform:uppercase;opacity:.45}
+.remote .col{display:flex;flex-direction:column;gap:4px}
+.remote button{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;border-radius:12px;background:rgba(127,127,135,.12);font-weight:500;font-size:13px;transition:background .2s,color .2s}
+.remote button i{width:8px;height:8px;border-radius:50%;flex:none}
+.remote button.on{background:#141416;color:#fff}
+@media(prefers-color-scheme:dark){.remote button.on{background:#ededf0;color:#141416}}
+.remote label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer}
+.remote a{display:inline-block;margin-top:14px;font-size:13px;font-weight:500;color:inherit}
+.remote small{display:block;margin-top:12px;font-size:12px;line-height:1.45;opacity:.55}
+.remote small .ph{font-size:12px}
+@media(max-height:560px){.remote small{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="frame" id="frame">
+  <div class="device" id="device">
+   <div class="scroll" id="scroll">
+    <div class="page" id="page">
+     <div class="tint"></div>
+     <div class="tbs">
+      <button class="tb tap" id="back" aria-label="Назад"><img src="../profile/assets/63fa902c.svg" alt=""></button>
+      <button class="tb tap" id="gear" aria-label="Настройки"><img src="../profile/assets/10e66eab.svg" alt=""></button>
+     </div>
+     <div id="body"></div>
+    </div>
+   </div>
+
+   <!-- нижняя навигация: как в текущем варианте, новых кнопок нет -->
+   <div class="nav">
+    <div class="tabs">
+     <div class="on" id="tabMe"><img src="../profile/assets/02ec93e4.svg" alt="">Профиль</div>
+     <div class="tabx"><img src="../profile/assets/ccfd78e9.svg" alt="">Документы</div>
+     <div class="tabx"><img src="../profile/assets/e3f083f2.svg" alt="">Безопасность</div>
+    </div>
+    <div class="homeind"><i></i></div>
+   </div>
+
+   <!-- все привилегии: список разделов, внутри раздела — те же строки, что в профиле -->
+   <div class="scr" id="hub"><div class="scr-sc" id="hubSc"></div></div>
+   <!-- что даёт уровень -->
+   <div class="scr cta" id="lvl"><div class="scr-sc" id="lvlSc"></div><div class="bar"><button class="btn tap" id="lvlGo"></button></div></div>
+
+   <div class="top"><img class="cut" src="../profile/assets/a3c7021a.svg" alt=""><div class="sb"><b>9:41</b><img src="../profile/assets/9bf8c47b.svg" alt=""></div></div>
+
+   <div class="ov" id="ov"></div>
+   <div class="sheet" id="sheet" role="dialog" aria-label="Что показать">
+    <div class="sh-hd" id="shHd"><i></i><div class="h2">Что показать</div><p class="ex">Что подключено у клиента — под это рисуется весь экран</p></div>
+    <div class="sh-ls" id="shLs"></div>
+    <a href="../profile/">Открыть текущий вариант</a>
+   </div>
+   <div class="toast" id="toast"></div>
+  </div>
+ </div>
+
+ <aside class="remote">
+  <h1>Профиль: вариант 2</h1>
+  <p>Альтернатива текущему варианту по замечаниям 23.12. Экран показывает только подключённый уровень; следующий — предложение сразу под шапкой.</p>
+  <h4>Что подключено у клиента</h4>
+  <div class="col" id="rSt"></div>
+  <label><input type="checkbox" id="rGuide"> Линия левого края</label>
+  <a href="../profile/">Открыть текущий вариант →</a>
+  <small><i class="ph">[в скобках]</i> — этих данных нет в макете, их нужно получить от команды. Блок следующего уровня листается вбок. Клавиши 1–6 переключают состояние.</small>
+ </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), html=document.documentElement;
+const device=$('device'), frame=$('frame'), scroll=$('scroll'), page=$('page'), body=$('body');
+const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ANDROID=/Android/i.test(navigator.userAgent);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const P='../profile/assets/';
+
+/* ---------- иконки привилегий: те же, что в текущем варианте ---------- */
+const img=(f,st)=>`<img src="${P}${f}" alt="" style="${st}">`;
+const full='inset:0;width:100%;height:100%;';
+const dot=(l,t)=>`<span style="left:${l}px;top:${t}px;width:39.02px;height:39.02px;-webkit-mask:url(${P}ad540bce.svg) 29.564px 21.521px/3.505px 3.505px no-repeat;mask:url(${P}ad540bce.svg) 29.564px 21.521px/3.505px 3.505px no-repeat">${img('fb922473.png',full+'object-fit:cover')}</span>`;
+const dm='-webkit-mask:url('+P+'f6290c2b.png) POS/33.412px 33.412px no-repeat;mask:url('+P+'f6290c2b.png) POS/33.412px 33.412px no-repeat;mix-blend-mode:multiply;';
+const IC={
+ card:`<i class="ic">${img('e9f66bb6.png','left:1.07px;top:2.43px;width:18.133px;height:27.63px;object-fit:cover')}<span style="left:15.28px;top:9.38px;width:16.827px;height:16.827px;mix-blend-mode:multiply;-webkit-mask:url(${P}c62d5ebe.svg) -13.451px -6.536px/17.367px 26.332px no-repeat;mask:url(${P}c62d5ebe.svg) -13.451px -6.536px/17.367px 26.332px no-repeat">${img('cb6e2f6d.svg','left:-3.51%;top:-3.51%;width:107.02%;height:107.02%')}</span>${img('4453bef2.png','left:14.44px;top:6.89px;width:18.524px;height:18.524px;object-fit:cover')}</i>`,
+ cats:`<i class="ic clip">${img('c6b40c7e.png','left:.34px;top:1.15px;width:31.02px;height:29.423px;object-fit:cover')}</i>`,
+ cats2:`<i class="ic">${img('c6b40c7e.png',full+'object-fit:cover')}</i>`,
+ cash:`<i class="ic"><span style="left:.98px;top:3.25px;width:31.589px;height:26.396px;overflow:hidden">${img('d3399e56.png','left:-1.41%;top:0;width:102.82%;height:100%')}</span></i>`,
+ maxcash:`<i class="ic clip">${img('d3399e56.png','left:-3.13%;top:7.6%;width:106.25%;height:84.8%')}</i>`,
+ drum:`<i class="ic clip">${img('722a44f1.png','left:0;top:2.53%;width:100%;height:97.9%')}</i>`,
+ limit:`<i class="ic">${img('132efcd1.png',full+'object-fit:contain;border-radius:14.441px')}</i>`,
+ rate:`<i class="ic">${img('d497fbcf.png',full)}</i>`,
+ dice:`<i class="ic">${img('3dd018a8.png',full+'object-fit:cover')}${img('f678c9ce.png',full)}</i>`,
+ mobile:`<i class="ic clip">${img('ef64465e.png','left:-.246px;top:-.246px;width:32.492px;height:32.492px')}${img('189445c8.png','left:-8px;top:-3px;width:42.188px;height:42.188px;object-fit:cover')}${img('78cbec61.png','left:-6.59px;top:-1.85px;width:39.888px;height:39.888px;object-fit:cover')}</i>`,
+ concierge:`<i class="ic">${img('4b24a803.png','left:.21px;top:2.5px;width:27.205px;height:27.205px')}${img('b612f0da.png','left:13.8px;top:7.58px;width:18.597px;height:14.462px;object-fit:cover;transform:scaleX(-1)')}</i>`,
+ car:`<i class="ic"><span style="left:-.352px;top:2.354px;width:33.244px;height:27.292px;overflow:hidden">${img('5f96b9fc.png','left:-6.11%;top:-23.56%;width:112.39%;height:142.99%')}</span></i>`,
+ sub:`<i class="ic"><span style="inset:0;overflow:hidden">${img('4b518287.png','left:-10.06%;top:-9.67%;width:117.8%;height:117.8%')}</span></i>`,
+ paper:`<i class="ic clip">${img('1c053f78.png','left:-3.02%;top:.77px;width:105.52%;aspect-ratio:78/71')}</i>`,
+ games:`<i class="ic">${img('979d58e0.png','left:-2.11px;top:-1.63px;width:36.264px;height:36.264px')}${dot(-10.36,-1.81)}${dot(-10.36,-11.63)}${dot(-15.3,-6.77)}${dot(-20.09,-1.81)}${dot(-20.09,-11.63)}</i>`,
+ lounge:`<i class="ic clip"><span style="left:.34px;top:1.15px;width:31.02px;height:29.423px;overflow:hidden">${img('742d980c.png','left:-9.86%;top:-20.89%;width:114.57%;height:130.7%')}</span></i>`,
+ drumdk:`<i class="ic clip">${img('ec77940f.png','left:-.98px;top:-.88px;width:33.412px;height:33.412px;object-fit:cover')}<span style="left:1.86px;top:1.93px;width:25.135px;height:7.695px;${dm.replace(/POS/g,'-2.837px -2.803px')}">${img('e8c638bb.svg',full)}</span><span style="left:2.42px;top:2.33px;width:24.44px;height:7.31px;${dm.replace(/POS/g,'-3.403px -3.209px')}">${img('7f126c90.svg','left:-1.66%;top:-16.93%;width:106.72%;height:133.86%')}</span></i>`
+};
+IC.mart=`<i class="ic"><span style="left:-1.44px;top:-2.56px;width:34.932px;height:34.932px;overflow:hidden">${img('d4621399.png','left:-14.29%;top:-14.29%;width:128.57%;height:128.57%')}</span></i>`;
+IC.ai=`<i class="ic"><span style="left:2px;top:2px;width:28px;height:28px;filter:drop-shadow(0 1.75px 3.5px #03030614)">${img('3fa1fe8f.png',full)}</span>${img('36285545.svg','left:7.46px;top:7.63px;width:17.079px;height:16.748px')}</i>`;
+
+const HI={"cats": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0.34px;top:1.15px;width:31.02px;height:29.423px\"><img src=\"../profile/assets/c6b40c7e.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "limit": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/132efcd1.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:contain\"></span></i>", "credit": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/2216ead6.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "dice2": "<i class=\"ic\"><img src=\"../profile/assets/3dd018a8.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"><img src=\"../profile/assets/f678c9ce.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-position:bottom\"></i>", "drum": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/97137169.png\" alt=\"\" style=\"position:absolute;left:-14.37%;top:-14.29%;width:128.57%;height:128.57%;max-width:none\"></span></i>", "bagstar": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/0e3f24ef.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:contain\"></span></i>", "fuel": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/256bd3ec.png\" alt=\"\" style=\"position:absolute;left:-13.36%;top:-15.62%;width:125%;height:125%;max-width:none\"></span></i>", "travel": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/7c874792.png\" alt=\"\" style=\"position:absolute;left:-18.45%;top:-18.75%;width:136.31%;height:136.31%;max-width:none\"></span></i>", "food": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/63078eb9.png\" alt=\"\" style=\"position:absolute;left:-9.91%;top:-10.44%;width:119.81%;height:119.81%;max-width:none\"></span></i>", "afisha": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/21c5b2b8.png\" alt=\"\" style=\"position:absolute;left:-15.38%;top:-16.18%;width:129.71%;height:129.71%;max-width:none\"></span></i>", "subs": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/3004bdf5.png\" alt=\"\" style=\"position:absolute;left:-5.18%;top:-7.23%;width:110.36%;height:110.36%;max-width:none\"></span></i>", "mobile": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/78cbec61.png\" alt=\"\" style=\"position:absolute;left:-26.73%;top:-12.39%;width:137.7%;height:137.7%;max-width:none\"></span></i>", "dice": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/874a61b4.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-position:bottom\"></span></i>", "service": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/592691ca.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "notify": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/38670a12.png\" alt=\"\" style=\"position:absolute;left:-1.8%;top:0;width:107.76%;height:100%;max-width:none\"></span></i>", "chat": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/abe26264.png\" alt=\"\" style=\"position:absolute;left:-13.69%;top:4.5%;width:113.61%;height:89.3%;max-width:none\"></span></i>", "sbp": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/1afd75ef.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-position:bottom\"></span></i>", "atm": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/a7421750.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "rate": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/d497fbcf.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-position:bottom\"></span></i>", "invest": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/d0f0925e.png\" alt=\"\" style=\"position:absolute;left:-17.43%;top:-17.05%;width:134.09%;height:134.09%;max-width:none\"></span></i>", "skip": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/b7b90ec1.png\" alt=\"\" style=\"position:absolute;left:-3.81%;top:-0.18%;width:100%;height:100%;max-width:none\"></span></i>", "topcat": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/21039a89.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "mortgage": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/94e20fad.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>", "cardlimit": "<i class=\"ic\" style=\"overflow:hidden\"><span style=\"position:absolute;left:0;top:0;right:-1.59%;bottom:-1.59%;overflow:hidden\"><img src=\"../profile/assets/0704c3f9.png\" alt=\"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover\"></span></i>"};
+const icon=k=>IC[k]||HI[k]||'<i class="ic gen"></i>';
+const ph=t=>`<i class="ph">[${t}]</i>`;
+
+/* ---------- данные ----------
+   Всё, что не в скобках, взято из макета текущего варианта: цены, лимиты, проценты, названия.
+   Строка привилегии: иконка, что именно человек получает (с цифрой), короткое уточнение. */
+const R=(ic,t,s)=>({ic,t,s});
+const LV={
+ base:{n:'Выгода',c:'#9a9aa6',
+  d:'Кэшбэк до 5% в 3 категориях и ещё 3 привилегии — каждый месяц',
+  rows:[R('cats','Кэшбэк до 5% в 3 категориях из 6','Каждый месяц'),R('card','Бесплатное обслуживание Альфа-Карты','Всегда'),R('atm','Снятие наличных без комиссии до 1 млн ₽','В банкоматах'),R('sbp','Бесплатные переводы по СБП до 100 000 ₽')]},
+ one:{n:'Альфа-Выгода One',c:'#f0344f',price:'299 ₽ в месяц',
+  d:'Кэшбэк до 5% в 4 категориях и ещё 7 привилегий — каждый месяц',
+  rows:[R('cats','Кэшбэк до 5% в 4 категориях из 7','Каждый месяц'),R('limit','До 7 000 ₽ кэшбэка в месяц','Лимит в категориях'),R('sbp','Бесплатные переводы по СБП до 300 000 ₽'),R('rate','+1% к ставке по накопительному счёту'),R('dice','Розыгрыш призов до 3 млн ₽','Каждый месяц'),R('bagstar','Кэшбэк 5% в Lamoda'),R('food','Кэшбэк 10% во «Вкусно — и точка»'),R('mart','Кэшбэк 20% за заказ продуктов')]},
+ max:{n:'Альфа-Выгода Max',c:'#f0344f',price:'999 ₽ в месяц',
+  d:'До 10 000 ₽ кэшбэка в месяц и ещё 7 привилегий',
+  rows:[R('limit','До 10 000 ₽ кэшбэка в месяц','Лимит в категориях'),R('sbp','Бесплатные переводы по СБП без лимита'),R('sub','Кэшбэк до 35% на партнёрские подписки'),R('mobile','Скидка 300 ₽ на связь в Альфа-Мобайл','Интернет и связь'),R('dice','Розыгрыш призов 10 млн ₽','Каждый месяц'),R('mart','30% на доставку продуктов','На первый заказ'),R('travel','Кэшбэк до 10% на отпуск в Альфа-Тревел'),R('ai','AI-ассистент бесплатно','Всегда поможет')]},
+ only:{n:'Alfa Only',c:'#8f6ff0',price:'2 999 ₽ в месяц',
+  d:'Кэшбэк до 6% в 5 категориях и ещё 8 привилегий — каждый месяц',
+  rows:[R('cats','Кэшбэк до 6% в 5 категориях из 8','Каждый месяц'),R('limit','До 30 000 ₽ кэшбэка в месяц','Лимит в категориях'),R('rate','+2% к ставке по накопительному счёту'),R('mobile','Альфа-Мобайл бесплатно','Интернет и связь'),R('concierge','Консьерж-сервис 24/7','Всегда рядом'),R('car','Компенсация 2 поездок','Такси и каршеринг'),R('sub','Подписка на выбор бесплатно','Выбираете нужную'),R('paper','Кэшбэк 10% на покупку страховки'),R('games','Розыгрыш призов 10 млн ₽','Каждый месяц')],more:20},
+ club:{n:'А-Клуб',c:'#7a1410',
+  d:'Бизнес-залы без лимита, кэшбэк до 7% и ещё 3 привилегии',
+  rows:[R('lounge','Бизнес-залы в аэропортах без лимита'),R('cats2','Кэшбэк до 7% в 5 категориях из 7','Каждый месяц'),R('drum','2 прокрутки барабана суперкэшбэка','Каждую неделю'),R('rate','До +2% к ставке по накопительному счёту'),R('limit','До 30 000 ₽ кэшбэка в месяц','Лимит')],more:25}
+};
+/* что сейчас у клиента по сравнимым показателям — для строки «Сейчас …» в предложении */
+const NOW={
+ cats:{base:'в 3 из 6',one:'в 4 из 7'},
+ limit:{one:'до 7 000 ₽',max:'до 10 000 ₽',only:'до 30 000 ₽'},
+ sbp:{base:'до 100 000 ₽',one:'до 300 000 ₽'},
+ dice:{one:'до 3 млн ₽'},
+ rate:{one:'+1%',only:'+2%'},
+ pct:{only:'до 6%'}
+};
+/* предложения: head — заголовок, когда это следующий уровень; far — когда он через один и дальше */
+const OF={
+ one:{peek:'Ещё одна категория кэшбэка',
+  sh:'One',eb:'Альфа-Выгода One · платный',
+  head:'С платным уровнем — ещё одна категория кэшбэка',
+  pts:[['Кэшбэк в 4 категориях из 7','cats'],['Переводы СБП до 300 000 ₽','sbp'],['+1% к накопительному счёту'],['Розыгрыш призов до 3 млн ₽ каждый месяц'],['До 7 000 ₽ кэшбэка в месяц']],
+  how:'price',go:'Подключить за 299 ₽ в месяц'},
+ max:{sh:'Max',peek:'До 10 000 ₽ кэшбэка в месяц',
+  head:'На следующем уровне — до 3 000 ₽ кэшбэка в месяц больше',
+  far:'До 10 000 ₽ кэшбэка в месяц и переводы без лимита',
+  pts:[['Кэшбэк до 10 000 ₽ в месяц','limit'],['Переводы СБП без лимита','sbp'],['Розыгрыш призов 10 млн ₽','dice'],['Кэшбэк до 35% на партнёрские подписки'],['Скидка 300 ₽ на связь в Альфа-Мобайл'],['30% на доставку продуктов, на первый заказ'],['Кэшбэк до 10% на отпуск в Альфа-Тревел'],['AI-ассистент бесплатно']],
+  how:'price',go:'Подключить за 999 ₽ в месяц'},
+ only:{peek:'Бизнес-залы и +2% к счёту',
+  head:`Ещё ${ph('сумма')} на счетах — и вы получаете бизнес-залы в аэропортах`,
+  far:'Бизнес-залы в аэропортах и +2% по накопительному счёту',
+  pts:[['4 прохода в бизнес-залы'],['+2% к накопительному счёту','rate'],['Привилегии на выбор: такси, рестораны и покупки'],['Компенсация 1 поездки на такси'],['1 визит в ресторан']],
+  how:'bal',fill:.6,farHow:`Уровень дают за сумму на счетах: ${ph('порог')}`,go:'Узнать условия'},
+ ultra:{n:'Ultra',eb:'Ultra — следующий набор Alfa Only',peek:ph('главная выгода'),
+  head:`Ещё 2,3 млн ₽ на счетах — и вы получаете ${ph('главная выгода')}`,
+  pts:[[ph('привилегия с цифрой')],[ph('привилегия с цифрой')],[ph('привилегия с цифрой')]],
+  how:'bal',fill:.75,left:'2,3 млн ₽',go:'Узнать условия'},
+ club:{peek:'Бизнес-залы без лимита',
+  far:'Верхний уровень: бизнес-залы без лимита и кэшбэк до 7%',
+  pts:[['Бизнес-залы без лимита'],['Кэшбэк до 7% в категориях','pct'],['2 прокрутки барабана суперкэшбэка в неделю'],['До +2% к ставке по накопительному счёту']],
+  how:'cond',farHow:'Уровень дают, когда на счетах от 50 млн ₽',go:'Узнать условия А-Клуба'}
+};
+/* состояния: что подключено у клиента */
+const ST=[
+ {k:'base',t:'Бесплатный базовый уровень',lv:'base',next:['one','max','only','club'],pay:['free','Бесплатно']},
+ {k:'one',t:'Альфа-Выгода One, платно',lv:'one',next:['max','only','club'],pay:['paid','Платно: 299 ₽ в месяц']},
+ {k:'max',t:'Альфа-Выгода Max, платно',lv:'max',next:['only','club'],pay:['paid','Платно: 999 ₽ в месяц']},
+ {k:'gift',t:'Уровень получен бесплатно',lv:'one',next:['max','only','club'],pay:['free','Бесплатно',`Потому что ${ph('основание: за что получен уровень')}. Обычная цена — 299 ₽ в месяц`]},
+ {k:'only',t:'Alfa Only, прогресс по остаткам',lv:'only',next:['ultra','club'],pay:['paid','Платно: 2 999 ₽ в месяц']},
+ {k:'club',t:'Верхний уровень',lv:'club',next:[],pay:['free','Бесплатно','Потому что у вас на счетах от 50 млн ₽'],
+  top:['Бизнес-залы в аэропортах без лимита','Кэшбэк до 7% в 5 категориях из 7','2 прокрутки барабана суперкэшбэка каждую неделю']}
+];
+/* разделы списка всех привилегий */
+const MINE=[
+ ['Кэшбэк за покупки',[R('cats','Кэшбэк до 5% в 4 категориях из 7','Каждый месяц'),R('limit','До 7 000 ₽ кэшбэка в месяц','Лимит в категориях'),R('dice2','Розыгрыш призов до 3 млн ₽','Каждый месяц'),R('drum','+1 прокрутка барабана суперкэшбэка','Можно выиграть до 100%'),R('bagstar','До 10 000 ₽ кэшбэка в сервисах банка','Лимит')]],
+ ['Кэшбэк в сервисах банка',[R('fuel','Кэшбэк до 3% в Альфа-Заправках','За оплату топлива'),R('travel','Кэшбэк до 10% в Альфа-Тревел','За авиабилеты и отели'),R('food','Кэшбэк до 7% в Альфа-Еде','За покупки и доставку'),R('afisha','Кэшбэк до 7% в Альфа-Афише','За билеты в кино и театр'),R('subs','Кэшбэк до 15% в Альфа-Подписках','За оплату в сервисе'),R('mobile','Скидка 200 ₽ в Альфа-Мобайл','За оплату связи')]],
+ ['Розыгрыши',[R('dice','Розыгрыш призов 1 млн ₽','Каждый месяц')]],
+ ['Обслуживание',[R('service','Бесплатное обслуживание в банке','По Альфа-Карте'),R('notify','Бесплатные уведомления по картам','Каждый месяц'),R('chat','Чат поддержки круглосуточно','Включён')]],
+ ['Переводы и наличные',[R('sbp','Переводы по СБП без комиссии до 10 млн ₽'),R('atm','Снятие наличных до 200 тыс. ₽','В любых банкоматах')]],
+ ['Накопления',[R('rate','+1% к ставке по накопительному счёту'),R('invest','Скидка 20% на комиссию в Альфа-Инвестициях')]],
+ ['Кредиты',[R('skip','1 пропуск платежа по кредитной карте')]]
+];
+const SEG={
+ salary:{t:'За зарплату в Альфе',s:'Привилегии зарплатным клиентам',ex:'Их даёт банк за то, что зарплата приходит на карту Альфы. Уровень на них не влияет.',
+  g:[['Кэшбэк и обслуживание',[R('topcat','Кэшбэк 5% в категории топ-кэшбэка','Каждый месяц'),R('notify','Бесплатные уведомления по картам','Каждый месяц'),R('atm','Снятие наличных бесплатно','Повышенный лимит')]],
+     ['Кредиты',[R('credit','Скидка 4% по кредиту наличными','При оформлении'),R('mortgage','Скидка 0,4% по ипотеке','При оформлении'),R('cardlimit','Лимит кредитной карты 400 000 ₽','Повышенный')]]]},
+ pension:{t:'Пенсионерам',s:'Для тех, кто получает пенсию на карту Альфы',ex:'Привилегии для тех, кто получает пенсию на карту Альфы.',more:6,
+  g:[['',[R('','3 000 ₽ в подарок','За перевод пенсии через Социальный фонд'),R('','Возврат до 100% трат в аптеках'),R('','Бесплатные уведомления по карте'),R('','Вклад со ставкой до 13,62%')]]]},
+ self:{t:'Самозанятым',s:'Для тех, кто работает на себя',ex:'Привилегии для тех, кто зарегистрирован как самозанятый.',more:6,
+  g:[['',[R('','До 100% кэшбэка за оплату налога для самозанятых'),R('','CRM-система для анализа прибыли'),R('','Бесплатные курсы, как начать своё дело'),R('','Конструктор рекламы')]]]},
+ ip:{t:'Для ИП',s:'Для тех, у кого свой бизнес',ex:'Привилегии для индивидуальных предпринимателей.',more:6,
+  g:[['',[R('','Скидка 10% к ставке по кредиту на развитие бизнеса','Кредит до 30 млн ₽'),R('','Эквайринг 1%','Ежемесячно'),R('','Кредитная бизнес-карта до 1 млн ₽'),R('','Овердрафт до 20 млн ₽')]]]}
+};
+
+/* ---------- хаптик: Android — vibrate, iPhone — системный переключатель (только сразу после касания) ---------- */
+function haptic(ms){
+ try{if(typeof navigator.vibrate==='function'){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;navigator.vibrate(ms||12);return}}catch(e){}
+ try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+  document.head.appendChild(l);l.click();l.remove()}catch(e){}
+}
+
+/* ---------- масштаб: экран 375 pt под устройство ----------
+   Статус-бар нарисован только на стенде. На iPhone с экрана Домой тёмная полоса ровно под настоящими часами,
+   в браузере и на Android её нет. */
+let S=1, SB=48;
+const probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(probe);
+function fit(){
+ const vw=innerWidth, vh=innerHeight, phone=vw<=500||(TOUCH&&vw<vh&&vw<=600), real=phone&&(IOS||ANDROID);
+ html.dataset.mode=phone?'phone':'stand';
+ let h=812;
+ if(phone){S=vw/375;h=vh/S}else{S=Math.min(1,(vh-48)/812)}
+ SB=real?(IOS&&STANDALONE?probe.offsetHeight/S:0):48;
+ html.classList.toggle('nosb',real);device.style.setProperty('--sb',SB+'px');
+ frame.style.setProperty('--s',S);frame.style.setProperty('--h',h);
+}
+
+/* ---------- сборка экрана под состояние ---------- */
+const row=r=>`<div class="row">${icon(r.ic)}<div class="rt"><b>${r.t}</b>${r.s?`<span>${r.s}</span>`:''}</div></div>`;
+const lvName=k=>OF[k].n||LV[k].n, lvShort=k=>OF[k].sh||lvName(k);
+function point(p,from){const now=p[1]&&NOW[p[1]]&&NOW[p[1]][from];return `<li>${p[0]}${now?`<span>Сейчас ${now}</span>`:''}</li>`}
+function offer(k,i,st,n){
+ const o=OF[k], near=i===0, name=lvName(k);
+ const head=near?o.head:o.far, eb=near?(o.eb||name):`Ещё выше: ${name}`, bal=o.how==='bal'&&near;
+ let how='';
+ if(o.how==='price')how=`<div class="how">Стоит <b>${LV[k].price}</b></div>`;
+ else if(o.how==='bal'&&near)how=`<div class="how">${o.left?`Осталось накопить <b>${o.left}</b>`:''}<div class="pr"><div class="pr-b"><i style="width:${o.fill*100}%"></i></div><div class="pr-l"><span>Сейчас <b>${ph('сумма')}</b></span><span>Цель <b>${ph('сумма')}</b></span></div></div></div>`;
+ else how=`<div class="how">${o.farHow}</div>`;
+ return `<article class="of${i===n-1?' last':''}" data-k="${k}">
+  <div class="of-f"><small>${eb}</small><h2 class="h2">${head}</h2>
+   <ul>${o.pts.slice(0,bal?2:3).map(p=>point(p,st.lv)).join('')}</ul>${how}<div class="gap"></div>
+   <button class="btn tap" data-lvl="${k}">Посмотреть, что даёт ${lvShort(k)}</button></div>
+  <div class="of-k" data-pk="${i}"><small>Дальше</small><b>${name}</b><span>${o.peek}</span><i></i></div>
+ </article>`;
+}
+let cur=1, pg=null, cards=[], dots=[];
+function render(){
+ const st=ST[cur], L=LV[st.lv];
+ device.style.setProperty('--ac',L.c);
+ let h=`<header class="hd">
+   <div class="who"><div class="avatar"><img src="${P}e9f3adac.png" alt=""></div><div class="nm">Анна Павлова</div><div class="sign"><i></i>знак подписки, на замену</div></div>
+   <div class="my"><small>Ваш уровень</small><h1>${L.n}</h1>
+    <div class="pay"><b class="${st.pay[0]}">${st.pay[1]}</b>${st.pay[2]?`<span>${st.pay[2]}</span>`:''}</div><p>${L.d}</p></div>
+  </header>`;
+ if(st.next.length){
+  const n=st.next.length;
+  h+=`<section class="pgw"><div class="pg" id="pg">${st.next.map((k,i)=>offer(k,i,st,n)).join('')}<i class="sp"></i></div>
+   ${n>1?`<div class="dots" id="dots">${st.next.map((k,i)=>`<button aria-label="${lvName(k)}" data-d="${i}"></button>`).join('')}<span>Листайте вбок: выше ещё ${n-1} ${n-1===1?'уровень':'уровня'}</span></div>`:''}</section>`;
+ }else{
+  h+=`<section class="topc"><h2 class="h2">Вы получаете максимум</h2><p class="ex">Это верхний уровень — выше ничего подключать не нужно. Главное, что в него входит:</p><ul>${st.top.map(t=>`<li>${t}</li>`).join('')}</ul></section>`;
+ }
+ h+=`<section class="blk"><h2 class="h2">Ваши привилегии</h2><p class="ex">Это уже входит в ваш уровень${st.lv==='base'?' — платить за них не нужно':''}</p>
+   <div class="list">${L.rows.map(row).join('')}</div>${L.more?`<p class="more">И ещё ${L.more} привилегий — в полном списке</p>`:''}
+   <button class="btn2 dk tap" data-hub="">Все привилегии</button></section>`;
+ const sg=SEG.salary;
+ h+=`<section class="blk"><h2 class="h2">${sg.t}</h2><p class="ex">${sg.ex}</p>
+   <div class="list">${sg.g[0][1].map(row).join('')}</div>
+   <button class="btn2 tap" data-hub="salary">${sg.s}</button></section>`;
+ body.innerHTML=h;
+ pg=$('pg');cards=pg?[...pg.querySelectorAll('.of')]:[];dots=$('dots')?[...$('dots').querySelectorAll('button')]:[];
+ if(pg){pg.addEventListener('scroll',pgUpd,{passive:true});pgDrag();pgUpd()}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.add('go')));
+ [...$('rSt').children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+ [...$('shLs').children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+ try{history.replaceState(null,'','#'+st.k)}catch(e){}
+}
+function setState(i){
+ if(i===cur||!ST[i])return;
+ closeScr();page.classList.add('sw');
+ setTimeout(()=>{cur=i;body.classList.remove('go');render();scroll.scrollTop=0;page.classList.remove('sw')},180);
+}
+
+/* ---------- листание предложений ----------
+   Активная карточка стоит у левого края; следующая выглядывает справа на четверть экрана и в этом виде
+   показывает короткую подпись «Дальше: уровень, главная выгода». По мере подъезда подпись сменяется содержимым. */
+let pgAt=0;
+function pgUpd(){
+ if(!pg)return;const sl=pg.scrollLeft;let best=0,bd=1e9;
+ cards.forEach((c,i)=>{
+  const d=(c.offsetLeft-sl)/275;
+  c.style.setProperty('--f',d<=0?1:clamp((.55-d)/.4,0,1));
+  const k=d<=0?0:clamp((d-.65)/.3,0,1);c.style.setProperty('--k',k);c.classList.toggle('pk',k>.6);
+  if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
+ });
+ if(best!==pgAt){pgAt=best;haptic(6)}
+ dots.forEach((b,i)=>b.classList.toggle('on',i===best));
+}
+function pgTo(i){if(pg&&cards[i])pg.scrollTo({left:cards[i].offsetLeft,behavior:'smooth'})}
+let noClick=0;
+function pgDrag(){                                   /* мышью на стенде: перетаскивание */
+ let d=null;
+ pg.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d={x:e.clientX,s:pg.scrollLeft,m:0}});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=(e.clientX-d.x)/S;if(!d.m&&Math.abs(dx)<5)return;d.m=1;pg.classList.add('free');pg.scrollLeft=d.s-dx});
+ addEventListener('pointerup',()=>{if(!d)return;const m=d.m,dir=Math.sign(pg.scrollLeft-d.s);d=null;if(!m)return;noClick=performance.now();
+  let best=0,bd=1e9;cards.forEach((c,i)=>{const q=Math.abs(c.offsetLeft-pg.scrollLeft-dir*60);if(q<bd){bd=q;best=i}});
+  pgTo(best);setTimeout(()=>pg.classList.remove('free'),420)});
+}
+
+/* ---------- вторые экраны ---------- */
+const hub=$('hub'), lvl=$('lvl');
+const backBtn=`<div class="tbs"><button class="tb tap" data-back="" aria-label="Назад"><img src="${P}63fa902c.svg" alt=""></button></div>`;
+const plural=(n,f)=>f[n%10===1&&n%100!==11?0:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?1:2];
+const groups=g=>g.map(x=>(x[0]?`<div class="grp">${x[0]}</div>`:'')+`<div class="list">${x[1].map(row).join('')}</div>`).join('');
+function mineGroups(){const st=ST[cur];return st.lv==='one'?MINE:[['',LV[st.lv].rows]]}
+function openHub(sec){
+ const st=ST[cur], L=LV[st.lv], mg=mineGroups(), mc=mg.reduce((a,x)=>a+x[1].length,0)+(st.lv==='one'?0:(L.more||0));
+ let h=backBtn;
+ if(!sec){
+  h+=`<h1 class="h1">Все привилегии</h1><p class="ex">Выберите раздел — покажем, что в него входит</p><div class="secs">
+   <button class="sec tap" data-hub="mine"><div><b>Ваш уровень: ${L.n}</b><span>${mc} ${plural(mc,['привилегия','привилегии','привилегий'])}, они у вас уже есть</span></div><i></i></button>
+   ${Object.keys(SEG).map(k=>`<button class="sec tap" data-hub="${k}"><div><b>${SEG[k].t}</b><span>${SEG[k].s}</span></div><i></i></button>`).join('')}</div>`;
+ }else if(sec==='mine'){
+  h+=`<h1 class="h1">Ваш уровень: ${L.n}</h1><p class="ex">Всё, что входит в ваш уровень. ${st.pay[1]==='Бесплатно'?'Платить за это не нужно.':st.pay[1]+'.'}</p>${groups(mg)}${st.lv!=='one'&&L.more?`<p class="more">И ещё ${L.more} привилегий — ${ph('полного списка нет в макете')}</p>`:''}`;
+ }else{
+  const s=SEG[sec];
+  h+=`<h1 class="h1">${s.t}</h1><p class="ex">${s.ex}</p>${groups(s.g)}${s.more?`<p class="more">И ещё ${s.more} привилегий — ${ph('нет в макете')}</p>`:''}`;
+ }
+ hub.dataset.sec=sec||'';$('hubSc').innerHTML=h;$('hubSc').scrollTop=0;hub.classList.add('on');
+}
+function openLvl(k){
+ const st=ST[cur], o=OF[k], near=st.next[0]===k;
+ let how=o.how==='price'?`Стоит ${LV[k].price}. Деньги списываются раз в месяц.`:o.how==='bal'&&near?(o.left?`Осталось накопить ${o.left} на счетах.`:`Уровень дают за сумму на счетах: ${ph('порог')}.`):o.farHow+'.';
+ $('lvlSc').innerHTML=backBtn+`<h1 class="h1">${lvName(k)}</h1><p class="ex">${near?'Следующий уровень после вашего':'Уровень выше следующего'}. ${how}</p>
+  <div class="grp">Что добавится к вашему уровню</div><div class="list">${o.pts.map(p=>{const now=p[1]&&NOW[p[1]]&&NOW[p[1]][st.lv];return row(R('',p[0],now?'Сейчас '+now:''))}).join('')}</div>`;
+ $('lvlGo').textContent=o.go;$('lvlSc').scrollTop=0;lvl.classList.add('on');
+}
+function closeScr(){
+ if(lvl.classList.contains('on')){lvl.classList.remove('on');return true}
+ if(hub.classList.contains('on')){if(hub.dataset.sec&&hub.dataset.from!=='page'){openHub('');return true}hub.classList.remove('on');return true}
+ return false;
+}
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- шторка «Что показать» ---------- */
+const sheet=$('sheet');
+function openSheet(){device.classList.add('sh-on')}
+function closeSheet(){device.classList.remove('sh-on');sheet.style.transform=''}
+{let d=null;const hd=$('shHd');
+ hd.addEventListener('pointerdown',e=>{d={id:e.pointerId,y:e.clientY,dy:0};try{hd.setPointerCapture(e.pointerId)}catch(_){}sheet.classList.add('drag')});
+ hd.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.dy=Math.max(0,(e.clientY-d.y)/S);sheet.style.transform='translate3d(0,'+d.dy+'px,0)'});
+ const end=e=>{if(!d||e.pointerId!==d.id)return;const dy=d.dy;d=null;sheet.classList.remove('drag');if(dy>70){haptic(8);closeSheet()}else sheet.style.transform=''};
+ hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);}
+
+/* ---------- нажатия ---------- */
+const stBtn=(s,i)=>`<button data-st="${i}"><i style="background:${LV[s.lv].c}"></i>${s.t}</button>`;
+$('rSt').innerHTML=ST.map(stBtn).join('');$('shLs').innerHTML=ST.map(stBtn).join('');
+device.addEventListener('click',e=>{
+ if(performance.now()-noClick<350)return;
+ const t=e.target, q=s=>t.closest(s);let el;
+ if(el=q('[data-st]')){haptic(12);closeSheet();setState(+el.dataset.st);return}
+ if(el=q('[data-pk]')){if(el.parentNode.classList.contains('pk')){haptic(10);pgTo(+el.dataset.pk)}return}
+ if(el=q('[data-d]')){haptic(8);pgTo(+el.dataset.d);return}
+ if(el=q('[data-lvl]')){haptic(12);openLvl(el.dataset.lvl);return}
+ if(el=q('[data-hub]')){haptic(12);const s=el.dataset.hub;hub.dataset.from=hub.classList.contains('on')?'hub':(s?'page':'hub');openHub(s);return}
+ if(q('[data-back]')){haptic(10);closeScr();return}
+ if(q('#lvlGo')){haptic(14);toast('Дальше прототип не ведёт: здесь начинается оформление');return}
+ if(q('#tabMe')||q('#gear')||q('.avatar')){haptic(12);openSheet();return}
+ if(q('.tabx')){haptic(10);toast('В прототипе собран только раздел «Профиль»');return}
+ if(q('#back')){haptic(10);toast('Назад — на главный экран, его в этом прототипе нет');return}
+ if(q('#ov')){closeSheet();return}
+});
+document.querySelector('.remote').addEventListener('click',e=>{const el=e.target.closest('[data-st]');if(el)setState(+el.dataset.st)});
+$('rGuide').addEventListener('change',e=>device.classList.toggle('guide',e.target.checked));
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(device.classList.contains('sh-on'))closeSheet();else closeScr();return}
+ if(e.key>='1'&&e.key<='6')setState(+e.key-1);
+ if(e.key==='ArrowRight')pgTo(Math.min(cards.length-1,pgAt+1));
+ if(e.key==='ArrowLeft')pgTo(Math.max(0,pgAt-1));
+});
+
+/* ---------- запуск ---------- */
+{const k=location.hash.slice(1), i=ST.findIndex(s=>s.k===k);if(i>=0)cur=i}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
+fit();render();
+</script>
+</body>
+</html>
