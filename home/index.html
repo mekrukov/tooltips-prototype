@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="stand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Главный">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<title>Прототип главного экрана: подписи быстрых действий</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto:wght@500&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#000;color:#030306e0;font-family:"Alfa Interface Sans",Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:18px;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none;cursor:pointer;text-align:inherit}
+img{display:block;-webkit-user-drag:none;user-select:none}
+p,h1,h2{margin:0}
+
+/* ---------- сцена: экран 360 pt, растянутый под устройство ---------- */
+.stage{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:flex-start}
+.frame{--s:1;--h:780;position:relative;flex:none;width:calc(360px*var(--s));height:calc(var(--h)*1px*var(--s))}
+.device{--sb:48px;position:absolute;left:0;top:0;width:360px;height:calc(var(--h)*1px);transform:scale(var(--s));transform-origin:0 0;overflow:hidden;background:#fcfcfc}
+html[data-mode=stand] body{background:#ececf0}
+html[data-mode=stand] .stage{align-items:center;justify-content:center;gap:56px}
+html[data-mode=stand] .device{border-radius:36px;box-shadow:0 0 0 10px #17171a,0 0 0 11px #3a3a40,0 40px 90px #0b0b2a38}
+.scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#000}
+.scroll::-webkit-scrollbar{display:none}
+.tap{transition:transform .16s cubic-bezier(.3,.7,.3,1),opacity .16s}
+.tap:active{transform:scale(.95)}
+
+/* ---------- шапка ---------- */
+.top{background:#000}
+.sb{display:flex;align-items:flex-end;justify-content:space-between;height:var(--sb);padding:14px 20px;overflow:hidden}
+.sb b{width:37px;text-align:center;font:500 14px/20px Roboto,Inter,sans-serif;letter-spacing:.14px;color:#f2f3f5;opacity:.75}
+.sb span{display:flex;align-items:center;gap:2px}
+html.nosb .sb{padding:0}
+html.nosb .sb>*{display:none}
+.bar{display:flex;align-items:center;padding:16px 20px 20px}
+.bar .sp{flex:1}
+.bar .r{display:flex;align-items:center;gap:8px}
+.ib{position:relative;flex:none;width:48px;height:48px;border-radius:24px;background:#1c1c1e;display:flex;align-items:center;justify-content:center}
+.mk{display:block;width:24px;height:24px;background:#fff;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.ib .dot{position:absolute;left:28px;top:12px;width:8px;height:8px;border-radius:4px;background:#ef3124;box-shadow:0 0 0 2px #1c1c1e}
+.vyg{flex:none;height:48px;padding:0 12px;border-radius:24px;background:#ef3124;display:flex;align-items:center;gap:4px;font-weight:500;font-size:16px;line-height:20px;letter-spacing:-.08px;color:#fffffff0}
+.vyg i{position:relative;display:block;width:24px;height:24px;overflow:hidden}
+.vyg i img{position:absolute;left:4.17%;top:4.17%;width:91.67%;height:91.67%}
+
+/* ---------- лист «Деньги» ---------- */
+.sheet{position:relative;background:#fcfcfc;border-radius:32px 32px 0 0}
+.mh{position:relative;display:flex;align-items:center;gap:2px;min-height:64px;padding:16px 134px 16px 20px}
+.mh h1{font-weight:700;font-size:24px;line-height:32px;color:#000000cc;white-space:nowrap}
+.mh .fr{position:absolute;right:20px;top:20px;display:flex;align-items:center;gap:2px;padding:4px 10px;border-radius:16px;background:#a8f000}
+.mh .fr i{position:relative;display:block;width:20px;height:20px;overflow:hidden}
+.mh .fr i img{position:absolute;left:4.88%;top:4.57%;width:90.74%;height:90.74%}
+.mh .fr span{padding:2px 4px;font-weight:500;font-size:14px;line-height:20px;letter-spacing:.04px;color:#353539;white-space:nowrap}
+.pv{display:flex;flex-direction:column;align-items:center;height:120px}
+.pv .l1{display:flex;align-items:center;justify-content:center;height:48px;color:#0404138c;white-space:nowrap}
+.pv .l1 .c{display:flex;align-items:center;gap:8px;padding:0 4px}
+.pv .l1 .n{padding:0 4px}
+.pv .am{height:48px;font-weight:700;font-size:44px;line-height:52px;letter-spacing:-.32px;color:#000;white-space:nowrap;display:flex;align-items:center}
+.pv .st{height:24px;display:flex;align-items:center;color:#ea8313;white-space:nowrap}
+.pi{display:flex;align-items:center;justify-content:center;height:20px;padding:8px 0 4px}
+.pi img{margin-right:8px}
+.pi img:last-child{margin-right:0}
+
+/* ---------- баннеры ---------- */
+.promo{position:relative;z-index:1;display:flex;gap:8px;height:100px;padding:16px 50px 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.promo::-webkit-scrollbar{display:none}
+.bn{position:relative;flex:none;width:260px;height:72px;border-radius:24px;background:#fff;box-shadow:0 2px 8px #0000000a,0 4px 40px 8px #00000005;overflow:hidden;scroll-snap-align:center}
+.bn .x{position:absolute;right:8px;top:16px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.bn.a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 48px;text-align:center}
+.bn.a p{color:#0404138c;white-space:nowrap}
+.bn.a b{font-weight:700;font-size:18px;line-height:24px;letter-spacing:-.08px;color:#030306e0;white-space:pre}
+.bn.b{display:flex;align-items:center;gap:8px;padding-right:48px}
+.bn.b i{position:relative;flex:none;display:block;width:72px;height:72px;overflow:hidden}
+.bn.b i img{position:absolute;left:-10.88%;top:4.21%;width:118.29%;height:96.38%;max-width:none}
+.bn.b div{width:132px}
+.bn.b b{display:block;font-weight:700;font-size:14px;line-height:20px;letter-spacing:-.07px;color:#030306e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn.b p{font-size:13px;line-height:16px;letter-spacing:.04px;color:#0404138c}
+
+/* ---------- строка быстрых действий ----------
+   Свой горизонтальный скролл: подписи меняют ширину кнопок, и видимую часть строки нужно удерживать на месте. */
+.pills{position:relative;height:48px;margin:-24px 0;padding:40px 0 36px;box-sizing:content-box;overflow:hidden;touch-action:pan-y;cursor:grab}
+.pills.drag{cursor:grabbing}
+.pills-in{display:flex;gap:4px;width:max-content;padding:0 20px;will-change:transform}
+.pill{position:relative;flex:none;display:flex;align-items:center;height:48px;border-radius:24px;background:#fff;box-shadow:0 2px 8px #0000000a,0 4px 40px 8px #00000005;white-space:nowrap;
+ transition:padding .56s cubic-bezier(.4,0,.2,1),transform .16s cubic-bezier(.3,.7,.3,1)}
+.pill.c{padding:8px 12px 8px 8px;gap:6px}
+.pill.a{padding:8px 14px 8px 12px}
+.pill .g{position:relative;flex:none;display:block;width:32px;height:32px}
+.pill .g img{width:100%;height:100%}
+.pill .g .mk{width:32px;height:32px;background:#030306}
+.pill .av{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;font-weight:500;font-size:12px;line-height:16px;letter-spacing:.22px;color:#fffffff0}
+.pill .av.me{background:#2637580f}
+.pill .t,.pill .lb span{font-weight:500;font-size:14px;line-height:20px;letter-spacing:.04px;color:#030306e0}
+.pill .lb{display:block;flex:none;overflow:hidden;width:var(--w,auto);margin-left:6px;opacity:1;
+ transition:width .56s cubic-bezier(.4,0,.2,1),margin .56s cubic-bezier(.4,0,.2,1),opacity .32s ease .16s}
+.pill .lb span{display:block;width:max-content}
+.pills.shut .pill.a{padding:8px 16px}
+.pills.shut .pill .lb{width:0;margin-left:0;opacity:0;transition:width .56s cubic-bezier(.4,0,.2,1),margin .56s cubic-bezier(.4,0,.2,1),opacity .24s ease}
+.pills.now .pill,.pills.now .pill .lb{transition:none}
+.pill.dn{transform:scale(.95)}
+
+/* ---------- Деньги / Платежи / История / Открыть ---------- */
+.acts{position:relative;z-index:1;padding:4px 20px 16px}
+.acts>div{display:flex;height:72px;border-radius:24px;background:#fff;filter:drop-shadow(0 2px 4px #0000000a) drop-shadow(0 4px 20px #00000005)}
+.acts button{flex:1 0 0;min-width:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 4px}
+.acts button span{font-weight:500;font-size:13px;line-height:20px;letter-spacing:.06px;color:#030306e0;white-space:nowrap}
+.acts .w{width:38px;height:30.4px}
+.acts .k{width:32px;height:32px;background:#212124}
+
+/* ---------- ниже — статичная часть макета ---------- */
+.still{display:block;width:360px;height:auto;pointer-events:none}
+.end{height:23px;background:#fff}
+
+/* ---------- нижняя панель ---------- */
+.bb{position:absolute;left:0;right:0;bottom:0;height:93px;pointer-events:none;z-index:5}
+.bb button{position:absolute;right:20px;bottom:31px;width:62px;height:62px;pointer-events:auto}
+.bb button img{width:62px;height:62px}
+.bb u{position:absolute;left:126px;bottom:10px;width:108px;height:4px;border-radius:32px;background:#212124;opacity:.7}
+html[data-mode=phone] .bb u{display:none}
+
+/* ---------- появление экрана ---------- */
+.sheet>*{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.boot .sheet>*{opacity:0;transform:translate3d(0,14px,0);transition:none}
+.sheet>:nth-child(n+3){transition-delay:.05s}
+.sheet>:nth-child(n+5){transition-delay:.1s}
+.sheet>:nth-child(n+7){transition-delay:.15s}
+
+/* ---------- пульт на стенде ---------- */
+.note{display:none;flex:none;width:320px;color:#17171a}
+html[data-mode=stand] .note{display:block}
+.note h2{font-weight:700;font-size:22px;line-height:28px;letter-spacing:-.2px;margin-bottom:12px}
+.note p{font-size:15px;line-height:22px;color:#17171ab8;margin-bottom:10px}
+.note ol{margin:0 0 20px;padding-left:20px;font-size:15px;line-height:22px;color:#17171ab8}
+.note li{margin-bottom:6px}
+.note .stt{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:500;font-size:14px;line-height:20px;color:#17171a}
+.note .stt i{flex:none;width:8px;height:8px;border-radius:8px;background:#17d055;transition:background .3s}
+.note .stt.off i{background:#b9b9c2}
+.note .tm{height:4px;border-radius:4px;background:#17171a14;overflow:hidden;margin-bottom:20px}
+.note .tm i{display:block;height:100%;border-radius:4px;background:#17171a;transform-origin:0 50%;transform:scaleX(0)}
+.note button{height:44px;padding:0 18px;border-radius:14px;background:#17171a;color:#fff;font-weight:500;font-size:15px;transition:transform .16s,opacity .16s}
+.note button:active{transform:scale(.97)}
+.note small{display:block;margin-top:14px;font-size:13px;line-height:18px;color:#17171a80}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="frame" id="frame">
+  <div class="device boot" id="device">
+   <div class="scroll" id="scroll">
+    <div class="top">
+     <div class="sb"><b>9:30</b><span><img src="assets/2bfd7579d7ed627e.svg" width="17" height="16" alt=""><img src="assets/0edb6ebb8dff0864.svg" width="16" height="16" alt=""><img src="assets/2fb332e23131411f.svg" width="13" height="16" alt=""></span></div>
+     <div class="bar">
+      <button class="ib tap" aria-label="Профиль"><i class="mk" style="--m:url(assets/b263a90f0513cf2e.svg)"></i></button>
+      <span class="sp"></span>
+      <div class="r">
+       <button class="vyg tap"><i><img src="assets/f367263f5bbe5e67.png" alt=""></i>Выгода</button>
+       <button class="ib tap" aria-label="Чат"><img src="assets/202aee2345f56942.svg" width="24" height="24" alt=""><u class="dot"></u></button>
+       <button class="ib tap" aria-label="Поиск"><i class="mk" style="--m:url(assets/e9e127bf27da4772.svg)"></i></button>
+      </div>
+     </div>
+    </div>
+    <div class="sheet" id="sheet">
+     <div class="mh">
+      <h1 id="replay">Деньги</h1><img src="assets/fc14722108f60a6b.svg" width="24" height="24" alt="">
+      <button class="fr tap"><i><img src="assets/7f0f39a82fa84b4b.png" alt=""></i><span>За друга</span></button>
+     </div>
+     <div class="pv">
+      <div class="l1"><span class="c"><img src="assets/aa160297c19286d8.svg" width="32" height="32" alt="">4894</span><img src="assets/8a2271461f1a9bc3.svg" width="16" height="16" alt=""><span class="n">Зарплатный счёт</span></div>
+      <div class="am">12 456,78&thinsp;₽</div>
+      <div class="st">Истекает срок действия карты</div>
+     </div>
+     <div class="pi"><img src="assets/8083e6ea67882238.svg" width="8" height="8" alt=""><img src="assets/a5028bf0556e3a02.svg" width="8" height="8" alt=""><img src="assets/a5028bf0556e3a02.svg" width="8" height="8" alt=""><img src="assets/0c16f404f88916f6.svg" width="6" height="6" alt=""><img src="assets/71492d9356a65b8b.svg" width="4" height="4" alt=""></div>
+     <div class="promo">
+      <div class="bn a"><p>На любые цели</p><b>7 500 000  ₽</b><button class="x tap" aria-label="Закрыть"><img src="assets/02af0033b3eeefe0.svg" width="24" height="24" alt=""></button></div>
+      <div class="bn b"><i><img src="assets/a4cc0378982462d3.png" alt=""></i><div><b>Дарим 10 000 ₽</b><p>Инвестировать вместе легко</p></div><button class="x tap" aria-label="Закрыть"><img src="assets/02af0033b3eeefe0.svg" width="24" height="24" alt=""></button></div>
+     </div>
+
+     <div class="pills" id="pills">
+      <div class="pills-in" id="pillsIn">
+       <button class="pill a" data-k="qr"><span class="g"><img src="assets/97ed97e7ebd83e1e.svg" alt=""></span><span class="lb"><span>Сканировать</span></span></button>
+       <button class="pill a" data-k="sbp"><span class="g"><img src="assets/45bc6b47d5de0bed.svg" alt=""></span><span class="lb"><span>СБП</span></span></button>
+       <button class="pill a" data-k="own"><span class="g"><i class="mk" style="--m:url(assets/066ee61c4b790f95.svg)"></i></span><span class="lb"><span>Между счетами</span></span></button>
+       <button class="pill a" data-k="abroad"><span class="g"><img src="assets/d2e2fcc8de0a8864.png" alt=""></span><span class="lb"><span>За границу</span></span></button>
+       <button class="pill c"><span class="av me"><img src="assets/ddbdcf7f09a146d3.svg" width="20" height="20" alt=""></span><span class="t">Себе</span></button>
+       <button class="pill c"><span class="av" style="background:#fda136">Ж</span><span class="t">Жене</span></button>
+       <button class="pill c"><span class="av" style="background:#17d055">ДС</span><span class="t">Детский сад</span></button>
+       <button class="pill c"><span class="av" style="background:#09c8d0">М</span><span class="t">Маме</span></button>
+       <button class="pill c"><span class="av" style="background:#4a9dfc">А</span><span class="t">Аренда</span></button>
+       <button class="pill c"><span class="av" style="background:#d884fe">СП</span><span class="t">Саше П.</span></button>
+      </div>
+     </div>
+
+     <div class="acts"><div>
+      <button class="tap"><img class="w" src="assets/ca67acf19012811a.svg" alt=""><span>Деньги</span></button>
+      <button class="tap"><img class="w" src="assets/47e3dff5671ead08.svg" alt=""><span>Платежи</span></button>
+      <button class="tap"><i class="mk k" style="--m:url(assets/3cd846b43dbba655.svg)"></i><span>История</span></button>
+      <button class="tap"><img class="w" src="assets/770b1fefb126beee.svg" alt=""><span>Открыть</span></button>
+     </div></div>
+
+     <img class="still" src="assets/fold.webp" width="360" height="452" alt="">
+     <img class="still" src="assets/widgets1.webp" width="360" height="774" alt="">
+     <img class="still" src="assets/widgets2.webp" width="360" height="774" alt="" loading="lazy">
+     <img class="still" src="assets/widgets3.webp" width="360" height="774" alt="" loading="lazy">
+     <div class="end"></div>
+    </div>
+   </div>
+   <div class="bb"><button class="tap" aria-label="Ассистент"><img src="assets/1645bef3f2c2d9c0.png" alt=""></button><u></u></div>
+  </div>
+ </div>
+
+ <aside class="note">
+  <h2>Подписи быстрых действий</h2>
+  <p>Строка под балансом: сканер, СБП, между счетами, за границу — и дальше контакты.</p>
+  <ol>
+   <li>При загрузке у первых четырёх кнопок есть подписи.</li>
+   <li>Через <span id="secs">5</span> секунд подписи сворачиваются — остаются иконки, как в макете.</li>
+   <li>Стоит прокрутить строку — подписи возвращаются и снова уходят после паузы.</li>
+  </ol>
+  <div class="stt" id="stt"><i></i><span id="sttT">Подписи показаны</span></div>
+  <div class="tm"><i id="tm"></i></div>
+  <button id="again">Показать загрузку заново</button>
+  <small>Строку можно тянуть мышью или листать тачпадом. Клавиша R — повтор.</small>
+ </aside>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), html=document.documentElement;
+const frame=$('frame'), device=$('device'), scroll=$('scroll'), row=$('pills'), inn=$('pillsIn');
+const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ANDROID=/Android/i.test(navigator.userAgent);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+/* сколько держим подписи: ?t=секунды (по умолчанию 5) */
+const HOLD=Math.max(1,parseFloat(new URLSearchParams(location.search).get('t'))||5)*1000;
+$('secs').textContent=String(HOLD/1000).replace('.',',');
+
+/* ---------- хаптик: Android — vibrate, iPhone — щелчок скрытого системного переключателя ---------- */
+function haptic(ms){
+ try{if(typeof navigator.vibrate==='function'){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;navigator.vibrate(ms||12);return}}catch(e){}
+ try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+  document.head.appendChild(l);l.click();l.remove()}catch(e){}
+}
+
+/* ---------- масштаб ----------
+   На стенде статус-бар нарисован. На iPhone с экрана «Домой» чёрная полоса уходит под настоящие часы,
+   в браузере на iPhone и на Android её нет. */
+let S=1;
+const probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(probe);
+function fit(){
+ const vw=innerWidth, vh=innerHeight, phone=vw<=500||(TOUCH&&vw<vh&&vw<=600), real=phone&&(IOS||ANDROID);
+ html.dataset.mode=phone?'phone':'stand';
+ let h=780;
+ if(phone){S=vw/360;h=vh/S}else{S=Math.min(1,(vh-56)/780)}
+ html.classList.toggle('nosb',real);
+ device.style.setProperty('--sb',(real?(IOS&&STANDALONE?probe.offsetHeight/S:0):48)+'px');
+ frame.style.setProperty('--s',S);frame.style.setProperty('--h',h);
+ clampNow();
+}
+
+/* ---------- строка быстрых действий ---------- */
+const pills=[...inn.children];
+let x=0, v=0, drag=null, coast=false, anch=null, raf=0, last=0, open=true, noClick=0, hideT=0, wheelT=0, busyN=0;
+const max=()=>Math.max(0,inn.offsetWidth-row.clientWidth);
+const put=()=>{inn.style.transform='translate3d('+(-x).toFixed(2)+'px,0,0)'};
+function clampNow(){x=Math.min(Math.max(0,x),max());put()}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+
+/* ширины подписей — в переменную, чтобы ширина анимировалась от нуля до точного значения */
+function measure(){
+ row.classList.add('now');
+ pills.forEach(p=>{const l=p.querySelector('.lb');if(l)l.style.setProperty('--w',Math.ceil(l.firstElementChild.getBoundingClientRect().width/S+.5)+'px')});
+ void row.offsetWidth;row.classList.remove('now');clampNow();
+}
+
+/* Подписи меняют ширину кнопок. Чтобы строка не «прыгала», держим на месте кнопку у левого края экрана:
+   пока идёт анимация, каждый кадр сдвигаем прокрутку на столько, на сколько сместилась эта кнопка. */
+function setOpen(o,instant){
+ if(open===o&&!instant)return;open=o;
+ let el=pills[pills.length-1];
+ for(const p of pills){if(p.offsetLeft+p.offsetWidth>x+1){el=p;break}}
+ const cut=el.offsetLeft<x-1&&el.classList.contains('a');          /* кнопка срезана краем и сама меняет ширину — держим её правый край */
+ anch=instant?null:{el,right:cut,pos:cut?el.offsetLeft+el.offsetWidth:el.offsetLeft,until:performance.now()+900};
+ row.classList.toggle('now',!!instant);
+ row.classList.toggle('shut',!o);
+ if(instant){void row.offsetWidth;row.classList.remove('now');clampNow()}
+ status();kick();
+}
+
+function loop(t){
+ raf=0;const dt=Math.min(34,t-last);last=t;
+ if(anch){
+  const p=anch.el, pos=anch.right?p.offsetLeft+p.offsetWidth:p.offsetLeft, d=pos-anch.pos;
+  if(d){x+=d;if(drag)drag.x0+=d;anch.pos=pos}
+  if(t>anch.until)anch=null;
+ }
+ const m=max();
+ if(coast&&!drag){
+  x+=v*dt;v*=Math.pow(.9955,dt);
+  if(x<0||x>m){const to=x<0?0:m;x+=(to-x)*Math.min(1,dt*.014);v*=.7;if(Math.abs(to-x)<.4){x=to;v=0}}
+  if(Math.abs(v)<.012&&x>=0&&x<=m){coast=false;release()}
+ }else if(!drag){x=Math.min(Math.max(0,x),m)}
+ put();
+ if(anch||coast)kick();
+}
+
+/* взаимодействие началось / закончилось */
+function touch(){busyN++;clearTimeout(hideT);timerBar(false);if(!open){setOpen(true);haptic(8)}}
+function release(){busyN=Math.max(0,busyN-1);if(!busyN)arm()}
+function arm(){clearTimeout(hideT);timerBar(true);hideT=setTimeout(()=>{if(!busyN)setOpen(false)},HOLD)}
+
+row.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(coast){coast=false;v=0;release()}
+ drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x0:x,dir:0,lx:e.clientX,lt:performance.now(),el:e.target.closest('.pill')};
+ if(drag.el)drag.el.classList.add('dn');
+});
+row.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ let dx=(e.clientX-drag.sx)/S;const dy=(e.clientY-drag.sy)/S;
+ if(!drag.dir){
+  if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){
+   drag.dir=1;try{row.setPointerCapture(e.pointerId)}catch(_){}
+   row.classList.add('drag');if(drag.el)drag.el.classList.remove('dn');
+   drag.sx=e.clientX;drag.x0=x;dx=0;touch();
+  }else{if(Math.abs(dy)>10){if(drag.el)drag.el.classList.remove('dn');drag=null}return}
+ }
+ const now=performance.now(), dtm=Math.max(1,now-drag.lt);
+ v=.6*v+.4*(-(e.clientX-drag.lx)/S/dtm);drag.lx=e.clientX;drag.lt=now;
+ const m=max();let nx=drag.x0-dx;
+ if(nx<0)nx*=.35;else if(nx>m)nx=m+(nx-m)*.35;
+ x=nx;put();e.preventDefault();
+});
+function up(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;row.classList.remove('drag');if(d.el)d.el.classList.remove('dn');
+ if(d.dir){noClick=performance.now();if(performance.now()-d.lt>90)v=0;coast=true;kick()}
+}
+row.addEventListener('pointerup',up);row.addEventListener('pointercancel',up);
+row.addEventListener('click',e=>{if(performance.now()-noClick<350){e.preventDefault();e.stopPropagation();return}if(e.target.closest('.pill'))haptic(12)},true);
+row.addEventListener('wheel',e=>{
+ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);
+ if(!d)return;e.preventDefault();
+ if(!wheelT)touch();clearTimeout(wheelT);wheelT=setTimeout(()=>{wheelT=0;release()},220);
+ x=Math.min(Math.max(0,x+d/S),max());put();
+},{passive:false});
+row.addEventListener('dragstart',e=>e.preventDefault());
+
+/* ---------- статус на стенде ---------- */
+const stt=$('stt'), sttT=$('sttT'), tm=$('tm');
+function status(){stt.classList.toggle('off',!open);sttT.textContent=open?'Подписи показаны':'Подписи скрыты — прокрутите строку'}
+function timerBar(run){
+ tm.style.transition='none';tm.style.transform=run?'scaleX(1)':'scaleX('+(open?1:0)+')';
+ if(run){void tm.offsetWidth;tm.style.transition='transform '+HOLD+'ms linear';tm.style.transform='scaleX(0)'}
+}
+
+/* ---------- загрузка экрана ---------- */
+function boot(){
+ clearTimeout(hideT);busyN=0;coast=false;v=0;drag=null;anch=null;x=0;
+ scroll.scrollTop=0;device.classList.add('boot');setOpen(true,true);put();timerBar(false);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{device.classList.remove('boot');arm()}));
+}
+$('again').addEventListener('click',boot);
+$('replay').addEventListener('click',()=>{haptic(12);boot()});
+addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')boot()});
+document.querySelectorAll('.tap').forEach(b=>b.addEventListener('click',()=>haptic(10)));
+
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
+fit();measure();
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{measure();boot()});
+</script>
+</body>
+</html>
